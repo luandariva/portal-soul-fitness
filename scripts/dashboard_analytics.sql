@@ -15,7 +15,7 @@ export default function LandingPage() {
           Seu treino, sua dieta e sua academia conectados
         </motion.h1>
         <p className="text-lg md:text-xl mb-8 text-gray-600">
-          O AlimentaAI é o sistema completo que aumenta o engajamento e reduz o cancelamento de alunos com app, portal e IA no WhatsApp.
+          Plataforma completa para engajamento de alunos: app, portal para equipe e acompanhamento em um só ecossistema.
         </p>
         <Button className="text-lg px-8 py-6 rounded-2xl">
           Quero implementar na minha academia

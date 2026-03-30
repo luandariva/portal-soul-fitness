@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { BRAND_INITIAL, BRAND_NAME, BRAND_TAGLINE } from '../branding'
 
 const NAV = [
   { path: '/dashboard', label: 'Dashboard', icon: IconGrid },
@@ -102,14 +103,14 @@ export default function Sidebar() {
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 13,
         }}>
-          A
+          {BRAND_INITIAL}
         </div>
         <div>
           <p style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 15, lineHeight: 1 }}>
-            AlimentaAI
+            {BRAND_NAME}
           </p>
           <p style={{ fontSize: 10, color: 'var(--text-3)', letterSpacing: '.06em', textTransform: 'uppercase' }}>
-            Portal
+            {BRAND_TAGLINE}
           </p>
         </div>
       </div>

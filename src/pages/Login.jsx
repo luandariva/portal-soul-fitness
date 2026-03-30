@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
+import { BRAND_INITIAL, BRAND_NAME, BRAND_TAGLINE } from '../branding'
 
 export default function Login() {
   const { signIn } = useAuth()
@@ -47,10 +48,10 @@ export default function Login() {
               background: 'var(--lime)', color: '#111',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18,
-            }}>A</div>
+            }}>{BRAND_INITIAL}</div>
             <div>
-              <p style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18, lineHeight: 1 }}>AlimentaAI</p>
-              <p style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: '.06em', textTransform: 'uppercase' }}>Portal de Gestão</p>
+              <p style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18, lineHeight: 1 }}>{BRAND_NAME}</p>
+              <p style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: '.06em', textTransform: 'uppercase' }}>{BRAND_TAGLINE}</p>
             </div>
           </div>
 

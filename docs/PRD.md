@@ -1,8 +1,8 @@
-# PRD — AlimentaAI Portal de Gestão
+# PRD — Portal de Gestão (Academia)
 
 **Versão:** 1.0 (reflete o estado atual do código)  
 **Produto:** Portal web de gestão para personais e gestores de academia  
-**Ecossistema:** Mesmo backend Supabase do PWA do aluno; deploy sugerido em subdomínio (ex.: `portal.alimentaai.com`)
+**Ecossistema:** Backend Supabase (incluindo PWA do aluno quando existir); deploy sugerido em subdomínio do cliente (ex.: `portal.cliente.com.br`)
 
 ---
 
@@ -114,7 +114,7 @@
 
 - **Supabase:** Auth, Postgres (tabelas usadas pelas páginas), RPCs `rpc_dashboard_exec_summary` e `rpc_gamificacao_leaderboard`.
 - **Edge Function:** `provision-student-access` — cria usuário Auth do aluno, senha temporária, vínculos necessários.
-- **PWA AlimentaAI:** mesmo projeto Supabase; alunos usam o app; portal **não** substitui o app.
+- **PWA do aluno:** mesmo projeto Supabase quando o app existir; alunos usam o app; portal **não** substitui o app.
 
 ---
 

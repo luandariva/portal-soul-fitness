@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
+import { BRAND_NAME } from '../branding'
 
 function KpiCard({ label, value, sub, accent }) {
   return (
@@ -274,7 +275,7 @@ export default function Dashboard() {
         <div>
           <p style={{ fontSize: 13, color: 'var(--text-3)' }}>{saudacao},</p>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800 }}>
-            {profile?.nome || 'Portal AlimentaAI'}
+            {profile?.nome || BRAND_NAME}
           </h1>
           <p style={{ marginTop: 4, fontSize: 12, color: 'var(--text-3)' }}>
             Dashboard executivo ({source === 'rpc' ? 'camada SQL consolidada' : 'fallback local'})

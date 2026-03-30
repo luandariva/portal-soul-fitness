@@ -1,4 +1,4 @@
--- Portal AlimentaAI: auth para personais e gestores
+-- Portal de gestão: auth para personais e gestores
 -- Execute no SQL Editor do Supabase
 
 -- 1) Colunas necessárias em personais

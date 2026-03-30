@@ -1,6 +1,6 @@
-# Alimenta Aí Portal - Guidelines de Design & UI
+# Portal de Gestão — Guidelines de Design & UI
 
-Este documento visa estabelecer as diretrizes de design e identidade visual do projeto **Alimenta Aí Portal**, para garantir que todas as novas páginas, componentes ou funcionalidades mantenham forte coesão visual e modernidade inerente do sistema atual.
+Este documento estabelece diretrizes de design e identidade visual do **portal de gestão de academia**, para que novas páginas e componentes mantenham coesão visual com o sistema atual.
 
 **Sempre que uma nova funcionalidade de interface for desenvolvida por você (IA) ou outros devs, ela DEVE obedecer às regras aqui descritas.** 
 
