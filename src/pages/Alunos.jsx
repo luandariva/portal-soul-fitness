@@ -4,25 +4,20 @@ import { supabase } from '../lib/supabase'
 
 function Modal({ title, onClose, children }) {
   return (
-    <div style={{
-      position: 'fixed', inset: 0, background: 'rgba(0,0,0,.65)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      zIndex: 1000, padding: 24,
-    }} onClick={onClose}>
-      <div style={{
-        background: 'var(--bg-2)', border: '1px solid var(--border-2)',
-        borderRadius: 14, width: '100%', maxWidth: 480,
-        boxShadow: 'var(--shadow)',
-        animation: 'fadeIn .2s ease both',
-      }} onClick={e => e.stopPropagation()}>
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-sheet" style={{ maxWidth: 480 }} onClick={e => e.stopPropagation()}>
         <div style={{
-          padding: '18px 22px', borderBottom: '1px solid var(--border)',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '20px 24px',
+          background: 'var(--surface-container)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
         }}>
-          <p style={{ fontWeight: 700, fontSize: 15 }}>{title}</p>
-          <button onClick={onClose} style={{ color: 'var(--text-3)', fontSize: 18, background: 'none', lineHeight: 1 }}>✕</button>
+          <p style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-primary)' }}>{title}</p>
+          <button type="button" onClick={onClose} style={{ color: 'var(--on-surface-variant)', fontSize: 18, lineHeight: 1 }}>✕</button>
         </div>
-        <div style={{ padding: 22 }}>{children}</div>
+        <div style={{ padding: 24 }}>{children}</div>
       </div>
     </div>
   )
@@ -124,11 +119,11 @@ export default function Alunos() {
   }
 
   return (
-    <div style={{ padding: '32px 36px', overflowY: 'auto', flex: 1 }}>
-      <div className="anim" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+    <div style={{ padding: '32px 36px 48px' }}>
+      <div className="anim" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800 }}>Alunos</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 2 }}>
+          <h1 className="headline-lg" style={{ fontSize: 28, color: 'var(--color-primary)' }}>Alunos</h1>
+          <p style={{ fontSize: 13, color: 'var(--on-surface-variant)', marginTop: 4 }}>
             {alunos.length} aluno{alunos.length !== 1 ? 's' : ''} cadastrado{alunos.length !== 1 ? 's' : ''}
           </p>
         </div>
@@ -146,16 +141,15 @@ export default function Alunos() {
           onChange={e => setBusca(e.target.value)}
           style={{ paddingLeft: 36, width: '100%' }}
         />
-        <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }}>⌕</span>
+        <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--on-surface-variant)' }}>⌕</span>
       </div>
       {loadError && (
         <div style={{
           marginBottom: 14,
-          background: 'rgba(248,113,113,.08)',
-          border: '1px solid rgba(248,113,113,.35)',
-          borderRadius: 10,
-          padding: '10px 12px',
-          color: 'var(--red)',
+          background: 'rgba(198, 40, 40, 0.08)',
+          borderRadius: 14,
+          padding: '12px 14px',
+          color: 'var(--state-danger)',
           fontSize: 12.5,
           fontWeight: 600,
         }}>
@@ -164,12 +158,9 @@ export default function Alunos() {
       )}
 
       {/* Table */}
-      <div className="anim-3" style={{
-        background: 'var(--bg-2)', border: '1px solid var(--border)',
-        borderRadius: 12, overflow: 'hidden',
-      }}>
+      <div className="anim-3 card-kinetic" style={{ padding: '12px 8px 20px' }}>
         <div className="table-wrap">
-          <table>
+          <table className="table-kinetic">
             <thead>
               <tr>
                 <th>Aluno</th>
@@ -182,12 +173,12 @@ export default function Alunos() {
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)' }}>
+                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--on-surface-variant)', background: 'transparent' }}>
                   Carregando...
                 </td></tr>
               )}
               {!loading && filtered.length === 0 && (
-                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)' }}>
+                <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--on-surface-variant)', background: 'transparent' }}>
                   {busca ? 'Nenhum resultado para a busca.' : 'Nenhum aluno cadastrado.'}
                 </td></tr>
               )}
@@ -204,28 +195,29 @@ export default function Alunos() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div style={{
                           width: 32, height: 32, borderRadius: '50%',
-                          background: 'var(--bg-4)', border: '1px solid var(--border-2)',
+                          background: 'var(--surface-container-low)',
+                          boxShadow: '0 8px 20px rgba(0,6,102,0.06)',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 12, fontWeight: 700, color: 'var(--lime)', flexShrink: 0,
+                          fontSize: 12, fontWeight: 700, color: 'var(--color-secondary)', fontFamily: 'var(--font-mono)', flexShrink: 0,
                         }}>{ini}</div>
                         <div>
                           <p style={{ fontWeight: 500 }}>{label}</p>
-                          <p style={{ fontSize: 11, color: 'var(--text-3)' }}>{a.email || '—'}</p>
+                          <p style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>{a.email || '—'}</p>
                         </div>
                       </div>
                     </td>
-                    <td style={{ color: 'var(--text-2)' }}>{a.telefone ? `+${a.telefone}` : '—'}</td>
+                    <td style={{ color: 'var(--on-surface-variant)' }}>{a.telefone ? `+${a.telefone}` : '—'}</td>
                     <td>
                       {a.objetivo
                         ? <span className="tag tag-blue">{objetivoLabel(a.objetivo)}</span>
-                        : <span style={{ color: 'var(--text-3)' }}>—</span>}
+                        : <span style={{ color: 'var(--on-surface-variant)' }}>—</span>}
                     </td>
                     <td>
                       {a.ranking_opt_in
                         ? <span className="tag tag-lime">Público</span>
-                        : <span className="tag" style={{ background: 'rgba(255,255,255,.04)', color: 'var(--text-3)' }}>Privado</span>}
+                        : <span className="tag tag-muted">Privado</span>}
                     </td>
-                    <td style={{ color: 'var(--text-3)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>{data}</td>
+                    <td className="metric-value" style={{ color: 'var(--on-surface-variant)', fontSize: 12 }}>{data}</td>
                     <td>
                       <button
                         className="btn btn-ghost"
@@ -279,21 +271,20 @@ export default function Alunos() {
             </div>
 
             {msg && (
-              <p style={{ fontSize: 13, color: msg.includes('erro') || msg.includes('Erro') ? 'var(--red)' : 'var(--lime)', fontWeight: 600 }}>
+              <p style={{ fontSize: 13, color: msg.includes('erro') || msg.includes('Erro') ? 'var(--state-danger)' : 'var(--color-secondary)', fontWeight: 600 }}>
                 {msg}
               </p>
             )}
             {tempPassword && (
               <div style={{
-                background: 'rgba(201,242,77,.08)',
-                border: '1px solid rgba(201,242,77,.35)',
-                borderRadius: 10,
-                padding: 12,
+                background: 'rgba(255, 109, 0, 0.08)',
+                borderRadius: 14,
+                padding: 14,
               }}>
-                <p style={{ fontSize: 12, color: 'var(--text-2)', marginBottom: 6 }}>
+                <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', marginBottom: 6 }}>
                   Senha temporaria (mostrada apenas agora):
                 </p>
-                <p style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--lime)', marginBottom: 8 }}>
+                <p style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--color-secondary)', marginBottom: 8 }}>
                   {tempPassword}
                 </p>
                 <button

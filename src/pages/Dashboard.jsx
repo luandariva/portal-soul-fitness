@@ -5,19 +5,12 @@ import { BRAND_NAME } from '../branding'
 
 function KpiCard({ label, value, sub, accent }) {
   return (
-    <div style={{
-      background: 'var(--bg-2)',
-      border: '1px solid var(--border)',
-      borderRadius: 12,
-      padding: '16px 18px',
-    }}>
-      <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 8 }}>
-        {label}
-      </p>
-      <p style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, color: accent || 'var(--text)', lineHeight: 1 }}>
+    <div className="card-kinetic">
+      <p className="label-sm" style={{ marginBottom: 10 }}>{label}</p>
+      <p className="metric-value" style={{ fontSize: 30, fontWeight: 600, color: accent || 'var(--on-surface)', lineHeight: 1.1 }}>
         {value}
       </p>
-      {sub && <p style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 6 }}>{sub}</p>}
+      {sub && <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', marginTop: 8 }}>{sub}</p>}
     </div>
   )
 }
@@ -270,18 +263,18 @@ export default function Dashboard() {
   const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite'
 
   return (
-    <div style={{ padding: '32px 36px', overflowY: 'auto', flex: 1 }}>
-      <div className="anim" style={{ marginBottom: 20, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 20 }}>
+    <div style={{ padding: '32px 36px 48px' }}>
+      <div className="anim" style={{ marginBottom: 24, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap' }}>
         <div>
-          <p style={{ fontSize: 13, color: 'var(--text-3)' }}>{saudacao},</p>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800 }}>
+          <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>{saudacao},</p>
+          <h1 className="headline-lg" style={{ fontSize: 28, color: 'var(--color-primary)' }}>
             {profile?.nome || BRAND_NAME}
           </h1>
-          <p style={{ marginTop: 4, fontSize: 12, color: 'var(--text-3)' }}>
+          <p style={{ marginTop: 6, fontSize: 12, color: 'var(--on-surface-variant)' }}>
             Dashboard executivo ({source === 'rpc' ? 'camada SQL consolidada' : 'fallback local'})
           </p>
         </div>
-        <select className="input" value={periodDays} onChange={(e) => setPeriodDays(Number(e.target.value))} style={{ width: 180 }}>
+        <select className="input" value={periodDays} onChange={(e) => setPeriodDays(Number(e.target.value))} style={{ width: 200, minWidth: 180 }}>
           <option value={7}>Período: 7 dias</option>
           <option value={30}>Período: 30 dias</option>
           <option value={90}>Período: 90 dias</option>
@@ -290,90 +283,112 @@ export default function Dashboard() {
 
       {loadError && (
         <div style={{
-          marginBottom: 16, background: 'rgba(248,113,113,.08)', border: '1px solid rgba(248,113,113,.35)',
-          borderRadius: 10, padding: '10px 12px', color: 'var(--red)', fontSize: 12.5, fontWeight: 600,
+          marginBottom: 18,
+          background: 'rgba(198, 40, 40, 0.08)',
+          borderRadius: 14,
+          padding: '12px 14px',
+          color: 'var(--state-danger)',
+          fontSize: 12.5,
+          fontWeight: 600,
         }}>
           {loadError}
         </div>
       )}
 
-      <div className="anim-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
-        <KpiCard label="Alunos na base" value={loading ? '—' : data?.alunos?.total || 0} sub="total de cadastrados" accent="var(--lime)" />
+      <div className="anim-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16, marginBottom: 24 }}>
+        <KpiCard label="Alunos na base" value={loading ? '—' : data?.alunos?.total || 0} sub="total de cadastrados" accent="var(--color-secondary)" />
         <KpiCard label="Ativos em 7 dias" value={loading ? '—' : data?.alunos?.ativos_7d || 0} sub={loading ? '' : toPct(data?.alunos?.ativos_7d_percentual)} />
-        <KpiCard label="Aderência desafios" value={loading ? '—' : toPct(data?.desafios?.percentual_participacao)} sub={`${data?.desafios?.participantes_periodo || 0} participantes`} accent="var(--blue)" />
+        <KpiCard label="Aderência desafios" value={loading ? '—' : toPct(data?.desafios?.percentual_participacao)} sub={`${data?.desafios?.participantes_periodo || 0} participantes`} accent="var(--state-positive)" />
         <KpiCard label="Registro refeições" value={loading ? '—' : toPct(data?.refeicoes?.percentual_registro)} sub={`${data?.refeicoes?.participantes_periodo || 0} alunos`} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-        <div style={{
-          background: 'var(--bg-2)', border: '1px solid var(--border)',
-          borderRadius: 12, overflow: 'hidden',
-        }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 22 }}>
+        <div className="card-kinetic" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{
-            padding: '16px 20px', borderBottom: '1px solid var(--border)',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '18px 22px',
+            background: 'var(--surface-container)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
           }}>
-            <p style={{ fontWeight: 600, fontSize: 14 }}>Risco de cancelamento</p>
-            <a href="/risco-cancelamento" style={{ fontSize: 12, color: 'var(--lime)' }}>Abrir página →</a>
+            <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-primary)' }}>Risco de cancelamento</p>
+            <a href="/risco-cancelamento" style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-secondary)' }}>Abrir página →</a>
           </div>
-          <div>
-            <div style={{ padding: '14px 20px', display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-              <div style={{ background: 'rgba(248,113,113,.08)', border: '1px solid rgba(248,113,113,.3)', borderRadius: 10, padding: 12 }}>
-                <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase' }}>Alto</p>
-                <p style={{ fontSize: 26, fontWeight: 800, color: 'var(--red)' }}>{loading ? '—' : data?.risco_cancelamento?.alto || 0}</p>
+          <div style={{ padding: '18px 22px 22px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+              <div style={{ background: 'rgba(198, 40, 40, 0.08)', borderRadius: 14, padding: 14 }}>
+                <p className="label-sm" style={{ marginBottom: 6 }}>Alto</p>
+                <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: 'var(--state-danger)' }}>{loading ? '—' : data?.risco_cancelamento?.alto || 0}</p>
               </div>
-              <div style={{ background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.3)', borderRadius: 10, padding: 12 }}>
-                <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase' }}>Médio</p>
-                <p style={{ fontSize: 26, fontWeight: 800, color: 'rgb(251,191,36)' }}>{loading ? '—' : data?.risco_cancelamento?.medio || 0}</p>
+              <div style={{ background: 'rgba(230, 81, 0, 0.1)', borderRadius: 14, padding: 14 }}>
+                <p className="label-sm" style={{ marginBottom: 6 }}>Médio</p>
+                <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: 'var(--state-warning)' }}>{loading ? '—' : data?.risco_cancelamento?.medio || 0}</p>
               </div>
-              <div style={{ background: 'rgba(201,242,77,.08)', border: '1px solid rgba(201,242,77,.3)', borderRadius: 10, padding: 12 }}>
-                <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase' }}>Baixo</p>
-                <p style={{ fontSize: 26, fontWeight: 800, color: 'var(--lime)' }}>{loading ? '—' : data?.risco_cancelamento?.baixo || 0}</p>
+              <div style={{ background: 'rgba(0, 6, 102, 0.06)', borderRadius: 14, padding: 14 }}>
+                <p className="label-sm" style={{ marginBottom: 6 }}>Baixo</p>
+                <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: 'var(--color-primary)' }}>{loading ? '—' : data?.risco_cancelamento?.baixo || 0}</p>
               </div>
-              <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 10, padding: 12 }}>
-                <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase' }}>Sem atividade</p>
-                <p style={{ fontSize: 26, fontWeight: 800 }}>{loading ? '—' : data?.risco_cancelamento?.sem_atividade || 0}</p>
+              <div style={{ background: 'var(--surface-container-low)', borderRadius: 14, padding: 14 }}>
+                <p className="label-sm" style={{ marginBottom: 6 }}>Sem atividade</p>
+                <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: 'var(--on-surface)' }}>{loading ? '—' : data?.risco_cancelamento?.sem_atividade || 0}</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div style={{
-          background: 'var(--bg-2)', border: '1px solid var(--border)',
-          borderRadius: 12, overflow: 'hidden',
-        }}>
+        <div className="card-kinetic" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{
-            padding: '16px 20px', borderBottom: '1px solid var(--border)',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '18px 22px',
+            background: 'var(--surface-container)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
           }}>
-            <p style={{ fontWeight: 600, fontSize: 14 }}>Adesão de treinos</p>
-            <span style={{ fontSize: 11, color: 'var(--text-3)' }}>por período</span>
+            <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-primary)' }}>Adesão de treinos</p>
+            <span className="label-sm">por período</span>
           </div>
-          <div>
-            <div style={{ padding: '14px 20px' }}>
-              <p style={{ fontSize: 13, marginBottom: 8 }}>
-                Prescritos: <strong>{loading ? '—' : data?.treinos?.prescritos_periodo || 0}</strong>{' · '}
-                Realizados: <strong>{loading ? '—' : data?.treinos?.realizados_periodo || 0}</strong>{' · '}
-                Adesão: <strong style={{ color: 'var(--lime)' }}>{loading ? '—' : toPct(data?.treinos?.adesao_percentual)}</strong>
-              </p>
-            </div>
-            <div style={{ borderTop: '1px solid var(--border)' }}>
-              <p style={{ padding: '10px 20px', fontSize: 12, color: 'var(--text-3)', textTransform: 'uppercase' }}>Por tipo</p>
-              {topTipos.length === 0 && <p style={{ padding: '0 20px 12px', fontSize: 12, color: 'var(--text-3)' }}>Sem dados.</p>}
+          <div style={{ padding: '18px 22px 22px' }}>
+            <p style={{ fontSize: 13, marginBottom: 16, color: 'var(--on-surface)' }}>
+              Prescritos: <strong className="metric-value">{loading ? '—' : data?.treinos?.prescritos_periodo || 0}</strong>{' · '}
+              Realizados: <strong className="metric-value">{loading ? '—' : data?.treinos?.realizados_periodo || 0}</strong>{' · '}
+              Adesão: <strong className="metric-value" style={{ color: 'var(--color-secondary)' }}>{loading ? '—' : toPct(data?.treinos?.adesao_percentual)}</strong>
+            </p>
+            <div style={{ marginTop: 8 }}>
+              <p className="label-sm" style={{ marginBottom: 10 }}>Por tipo</p>
+              {topTipos.length === 0 && <p style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>Sem dados.</p>}
               {topTipos.map((row, i) => (
-                <div key={`${row.tipo}-${i}`} style={{ padding: '8px 20px', display: 'flex', justifyContent: 'space-between' }}>
+                <div
+                  key={`${row.tipo}-${i}`}
+                  style={{
+                    padding: '10px 0',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    boxShadow: i === 0 ? undefined : '0 -1px 0 rgba(0,6,102,0.05)',
+                  }}
+                >
                   <span style={{ fontSize: 13 }}>{row.tipo}</span>
-                  <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{row.prescritos}</span>
+                  <span className="metric-value" style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>{row.prescritos}</span>
                 </div>
               ))}
             </div>
-            <div style={{ borderTop: '1px solid var(--border)' }}>
-              <p style={{ padding: '10px 20px', fontSize: 12, color: 'var(--text-3)', textTransform: 'uppercase' }}>Por personal</p>
-              {topPersonais.length === 0 && <p style={{ padding: '0 20px 12px', fontSize: 12, color: 'var(--text-3)' }}>Sem dados.</p>}
+            <div style={{ marginTop: 24 }}>
+              <p className="label-sm" style={{ marginBottom: 10 }}>Por personal</p>
+              {topPersonais.length === 0 && <p style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>Sem dados.</p>}
               {topPersonais.map((row, i) => (
-                <div key={`${row.personal_id || 'sp'}-${i}`} style={{ padding: '8px 20px', display: 'flex', justifyContent: 'space-between' }}>
+                <div
+                  key={`${row.personal_id || 'sp'}-${i}`}
+                  style={{
+                    padding: '10px 0',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    boxShadow: i === 0 ? undefined : '0 -1px 0 rgba(0,6,102,0.05)',
+                  }}
+                >
                   <span style={{ fontSize: 13 }}>{row.personal_nome}</span>
-                  <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{row.prescritos} prescrições</span>
+                  <span style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>{row.prescritos} prescrições</span>
                 </div>
               ))}
             </div>
@@ -381,50 +396,53 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginTop: 20 }}>
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12 }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-            <p style={{ fontWeight: 600, fontSize: 14 }}>Desafios</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 22, marginTop: 22 }}>
+        <div className="card-kinetic" style={{ padding: 0, overflow: 'hidden' }}>
+          <div style={{ padding: '18px 22px', background: 'var(--surface-container)' }}>
+            <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-primary)' }}>Desafios</p>
           </div>
-          <div style={{ padding: '14px 20px' }}>
-            <p style={{ fontSize: 13, marginBottom: 8 }}>
-              Desafios ativos: <strong>{loading ? '—' : data?.desafios?.ativos || 0}</strong>
+          <div style={{ padding: '18px 22px' }}>
+            <p style={{ fontSize: 13, marginBottom: 10 }}>
+              Desafios ativos: <strong className="metric-value">{loading ? '—' : data?.desafios?.ativos || 0}</strong>
             </p>
             <p style={{ fontSize: 13 }}>
-              Participação no período: <strong style={{ color: 'var(--blue)' }}>{loading ? '—' : toPct(data?.desafios?.percentual_participacao)}</strong>
+              Participação no período:{' '}
+              <strong className="metric-value" style={{ color: 'var(--state-positive)' }}>
+                {loading ? '—' : toPct(data?.desafios?.percentual_participacao)}
+              </strong>
             </p>
           </div>
         </div>
 
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12 }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-            <p style={{ fontWeight: 600, fontSize: 14 }}>Ranking da gamificação</p>
+        <div className="card-kinetic" style={{ padding: 0, overflow: 'hidden' }}>
+          <div style={{ padding: '18px 22px', background: 'var(--surface-container)' }}>
+            <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-primary)' }}>Ranking da gamificação</p>
           </div>
-          <div style={{ padding: '8px 20px 14px' }}>
-            {rankingTop5.length === 0 && <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Sem dados de ranking.</p>}
+          <div style={{ padding: '14px 22px 22px' }}>
+            {rankingTop5.length === 0 && <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Sem dados de ranking.</p>}
             {rankingTop5.map((row, i) => (
-              <div key={row.usuario_id || i} style={{ padding: '8px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div key={row.usuario_id || i} style={{ padding: '10px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, boxShadow: i === 0 ? undefined : '0 -1px 0 rgba(0,6,102,0.05)' }}>
                 <span style={{ fontSize: 13 }}>
                   {i + 1}. {row.display_label || 'Aluno'}
                 </span>
-                <span style={{ fontSize: 12, color: 'var(--lime)', fontWeight: 700 }}>{row.pontos || 0} pts</span>
+                <span className="metric-value" style={{ fontSize: 12, color: 'var(--color-secondary)', fontWeight: 600 }}>{row.pontos || 0} pts</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div style={{ marginTop: 20, background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-          <p style={{ fontWeight: 600, fontSize: 14 }}>Outros insights</p>
+      <div className="card-kinetic" style={{ padding: 0, overflow: 'hidden', marginTop: 22 }}>
+        <div style={{ padding: '18px 22px', background: 'var(--surface-container)' }}>
+          <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-primary)' }}>Outros insights</p>
         </div>
-        <div style={{ padding: '8px 20px 14px' }}>
-          <p style={{ fontSize: 12, color: 'var(--text-3)', textTransform: 'uppercase', margin: '8px 0' }}>Objetivos mais comuns</p>
-          {topObjetivos.length === 0 && <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Sem dados de objetivo.</p>}
+        <div style={{ padding: '14px 22px 22px' }}>
+          <p className="label-sm" style={{ margin: '4px 0 12px' }}>Objetivos mais comuns</p>
+          {topObjetivos.length === 0 && <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Sem dados de objetivo.</p>}
           {topObjetivos.map((item, i) => (
-            <div key={`${item.objetivo}-${i}`} style={{ padding: '6px 0', display: 'flex', justifyContent: 'space-between' }}>
+            <div key={`${item.objetivo}-${i}`} style={{ padding: '10px 0', display: 'flex', justifyContent: 'space-between', gap: 12, boxShadow: i === 0 ? undefined : '0 -1px 0 rgba(0,6,102,0.05)' }}>
               <span style={{ fontSize: 13 }}>{item.objetivo}</span>
-              <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{item.total}</span>
+              <span className="metric-value" style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>{item.total}</span>
             </div>
           ))}
         </div>

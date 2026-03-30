@@ -150,8 +150,8 @@ export default function Treinos() {
         <div className="anim" style={{ marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
             <div>
-              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800 }}>Biblioteca de treinos</h1>
-              <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 2 }}>
+              <h1 className="headline-lg" style={{ fontSize: 28, color: 'var(--color-primary)' }}>Biblioteca de treinos</h1>
+              <p style={{ fontSize: 13, color: 'var(--on-surface-variant)', marginTop: 2 }}>
                 {treinos.length} treino{treinos.length !== 1 ? 's' : ''} prescrito{treinos.length !== 1 ? 's' : ''} na base
               </p>
             </div>
@@ -173,16 +173,17 @@ export default function Treinos() {
         {/* Summary cards */}
         <div className="anim-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 24 }}>
           {CATS.filter(c => c.id !== 'all').map(c => (
-            <button key={c.id} onClick={() => setFiltro(filtro === c.id ? 'all' : c.id)} style={{
-              background: filtro === c.id ? 'var(--lime-dim)' : 'var(--bg-2)',
-              border: `1px solid ${filtro === c.id ? 'var(--lime-border)' : 'var(--border)'}`,
-              borderRadius: 10, padding: '14px 18px', textAlign: 'left', cursor: 'pointer',
+            <button type="button" key={c.id} onClick={() => setFiltro(filtro === c.id ? 'all' : c.id)} style={{
+              background: filtro === c.id ? 'rgba(255,109,0,0.1)' : 'var(--surface-container-lowest)',
+              border: filtro === c.id ? '1px solid rgba(255,109,0,0.25)' : '1px solid transparent',
+              borderRadius: 16, padding: '14px 18px', textAlign: 'left', cursor: 'pointer',
               transition: 'all .15s',
+              boxShadow: '0 1px 0 rgba(0,6,102,0.04)',
             }}>
-              <p style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 800, color: filtro === c.id ? 'var(--lime)' : 'var(--text)' }}>
+              <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: filtro === c.id ? 'var(--color-secondary)' : 'var(--on-surface)' }}>
                 {contPorCat(c.id)}
               </p>
-              <p style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4 }}>{c.label}</p>
+              <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', marginTop: 4 }}>{c.label}</p>
             </button>
           ))}
         </div>
@@ -192,7 +193,7 @@ export default function Treinos() {
           <div style={{ position: 'relative', flex: '0 0 300px' }}>
             <input className="input" placeholder="Buscar por treino ou aluno..."
               value={busca} onChange={e => setBusca(e.target.value)} style={{ paddingLeft: 36, width: '100%' }} />
-            <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }}>⌕</span>
+            <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--on-surface-variant)' }}>⌕</span>
           </div>
           {CATS.map(c => (
             <button key={c.id} onClick={() => setFiltro(c.id)}
@@ -211,9 +212,9 @@ export default function Treinos() {
         </div>
 
         {/* Table */}
-        <div className="anim-4" style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+        <div className="anim-4 card-kinetic" style={{ padding: '12px 8px 16px' }}>
           <div className="table-wrap">
-            <table>
+            <table className="table-kinetic">
               <thead>
                 <tr>
                   <th>Treino</th>
@@ -230,10 +231,10 @@ export default function Treinos() {
               </thead>
               <tbody>
                 {loading && (
-                  <tr><td colSpan={10} style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)' }}>Carregando...</td></tr>
+                  <tr><td colSpan={10} style={{ textAlign: 'center', padding: 32, color: 'var(--on-surface-variant)', background: 'transparent' }}>Carregando...</td></tr>
                 )}
                 {!loading && filtered.length === 0 && (
-                  <tr><td colSpan={10} style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)' }}>Nenhum treino encontrado.</td></tr>
+                  <tr><td colSpan={10} style={{ textAlign: 'center', padding: 32, color: 'var(--on-surface-variant)', background: 'transparent' }}>Nenhum treino encontrado.</td></tr>
                 )}
                 {filtered.map(t => {
                   const exs = Array.isArray(t.exercicios) ? t.exercicios : []
@@ -246,34 +247,34 @@ export default function Treinos() {
                     <tr key={t.id} style={{ cursor: 'pointer' }} onClick={() => setSelected(selected?.id === t.id ? null : t)}>
                       <td>
                         <p style={{ fontWeight: 500 }}>{t.nome}</p>
-                        {t.criado_pelo_aluno && <span className="tag" style={{ background: 'rgba(255,255,255,.04)', color: 'var(--text-3)', marginTop: 2 }}>Criado pelo aluno</span>}
+                        {t.criado_pelo_aluno && <span className="tag tag-muted" style={{ marginTop: 2 }}>Criado pelo aluno</span>}
                       </td>
                       <td>
                         {tipo === 'general'
                           ? <span className="tag">Geral</span>
                           : <span className="tag tag-blue">Específico</span>}
                       </td>
-                      <td style={{ color: 'var(--text-2)' }}>{alunoNome}</td>
+                      <td style={{ color: 'var(--on-surface-variant)' }}>{alunoNome}</td>
                       <td>
                         {t.categoria
                           ? <span className="tag tag-blue">{CAT_MAP[t.categoria] || t.categoria}</span>
-                          : <span style={{ color: 'var(--text-3)' }}>—</span>}
+                          : <span style={{ color: 'var(--on-surface-variant)' }}>—</span>}
                       </td>
-                      <td style={{ color: 'var(--text-2)' }}>{t.personais?.nome || '—'}</td>
-                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-2)' }}>
+                      <td style={{ color: 'var(--on-surface-variant)' }}>{t.personais?.nome || '—'}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--on-surface-variant)' }}>
                         {exs.length}
                       </td>
-                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-2)' }}>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--on-surface-variant)' }}>
                         {Number.isFinite(Number(t.duracao_prevista_min)) ? `${Math.round(Number(t.duracao_prevista_min))} min` : '—'}
                       </td>
-                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-2)' }}>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--on-surface-variant)' }}>
                         {tipo === 'general'
                           ? 'No app'
                           : (Number.isFinite(Number(t.gasto_calorico_estimado_kcal ?? t.gasto_calorico_kcal))
                             ? `~${Math.round(Number(t.gasto_calorico_estimado_kcal ?? t.gasto_calorico_kcal))}`
                             : 'No app')}
                       </td>
-                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-3)' }}>{data}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--on-surface-variant)' }}>{data}</td>
                       <td>
                         <button className="btn btn-ghost" style={{ height: 28, fontSize: 11 }}>
                           {selected?.id === t.id ? 'Fechar' : 'Ver'}
@@ -288,20 +289,20 @@ export default function Treinos() {
 
           {/* Inline detail */}
           {selected && (
-            <div style={{ borderTop: '1px solid var(--border)', padding: '18px 24px', background: 'var(--bg-3)', animation: 'fadeIn .2s ease both' }}>
+            <div style={{ padding: '18px 24px', background: 'var(--surface-container)', animation: 'fadeIn .2s ease both', borderRadius: 14, marginTop: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                 <p style={{ fontWeight: 700, fontSize: 15 }}>{selected.nome}</p>
-                <button onClick={() => setSelected(null)} style={{ background: 'none', color: 'var(--text-3)', fontSize: 16 }}>✕</button>
+                <button type="button" onClick={() => setSelected(null)} style={{ color: 'var(--on-surface-variant)', fontSize: 16 }}>✕</button>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {(Array.isArray(selected.exercicios) ? selected.exercicios : []).map((ex, i) => (
                   <div key={i} style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    padding: '8px 12px', background: 'var(--bg-4)', borderRadius: 8,
+                    padding: '8px 12px', background: 'var(--surface-container-low)', borderRadius: 12,
                     fontSize: 13,
                   }}>
                     <span>{i + 1}. {ex.nome}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-3)' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--on-surface-variant)' }}>
                       {ex.series}x{ex.repeticoes || 'falha'}{ex.carga ? ` · ${ex.carga}kg` : ''}
                     </span>
                   </div>
@@ -314,24 +315,14 @@ export default function Treinos() {
 
       {showPrescricaoGeral && (
         <div
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,.65)',
-            display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-            zIndex: 1000, padding: 32, overflowY: 'auto',
-          }}
+          className="modal-overlay"
+          style={{ alignItems: 'flex-start', overflowY: 'auto' }}
           onClick={() => { setShowPrescricaoGeral(false); resetForm() }}
         >
-          <div
-            style={{
-              background: 'var(--bg-2)', border: '1px solid var(--border-2)',
-              borderRadius: 14, width: '100%', maxWidth: 760,
-              boxShadow: 'var(--shadow)',
-            }}
-            onClick={e => e.stopPropagation()}
-          >
-            <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <p style={{ fontWeight: 700, fontSize: 15 }}>Prescrever treino geral</p>
-              <button onClick={() => { setShowPrescricaoGeral(false); resetForm() }} style={{ color: 'var(--text-3)', fontSize: 18, background: 'none' }}>✕</button>
+          <div className="modal-sheet" style={{ maxWidth: 760, marginTop: 24 }} onClick={e => e.stopPropagation()}>
+            <div style={{ padding: '20px 24px', background: 'var(--surface-container)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <p style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-primary)' }}>Prescrever treino geral</p>
+              <button type="button" onClick={() => { setShowPrescricaoGeral(false); resetForm() }} style={{ color: 'var(--on-surface-variant)', fontSize: 18 }}>✕</button>
             </div>
             <form onSubmit={prescreverTreinoGeral} style={{ padding: 22 }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 16 }}>
@@ -369,21 +360,21 @@ export default function Treinos() {
                 </div>
               </div>
 
-              <p style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 14 }}>
+              <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', marginBottom: 14 }}>
                 Este treino será do tipo geral e ficará disponível para todos os alunos.
                 {' '}As calorias serão calculadas no app do aluno com base no MET e nas métricas individuais.
               </p>
 
-              <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--text-3)', marginBottom: 10 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--on-surface-variant)', marginBottom: 10 }}>
                 Exercícios
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
                 {pForm.exercicios.map((ex, i) => (
-                  <div key={i} style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px' }}>
+                  <div key={i} style={{ background: 'var(--surface-container)', borderRadius: 14, padding: '12px 14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                      <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>Exercício {i + 1}</p>
+                      <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--on-surface-variant)' }}>Exercício {i + 1}</p>
                       {pForm.exercicios.length > 1 && (
-                        <button type="button" onClick={() => remEx(i)} style={{ background: 'none', color: 'var(--text-3)', fontSize: 13, lineHeight: 1 }}>✕</button>
+                        <button type="button" onClick={() => remEx(i)} style={{ background: 'none', color: 'var(--on-surface-variant)', fontSize: 13, lineHeight: 1 }}>✕</button>
                       )}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) repeat(4, minmax(0, 1fr))', gap: 8 }}>
@@ -416,7 +407,7 @@ export default function Treinos() {
                             top: '50%',
                             transform: 'translateY(-50%)',
                             fontSize: 12,
-                            color: 'var(--text-3)',
+                            color: 'var(--on-surface-variant)',
                             cursor: 'help',
                             userSelect: 'none',
                           }}
@@ -434,7 +425,7 @@ export default function Treinos() {
               </button>
 
               {saveMsg && (
-                <p style={{ fontSize: 13, color: saveMsg.includes('sucesso') ? 'var(--lime)' : 'var(--red)', fontWeight: 600, marginBottom: 12 }}>
+                <p style={{ fontSize: 13, color: saveMsg.includes('sucesso') ? 'var(--color-secondary)' : 'var(--state-danger)', fontWeight: 600, marginBottom: 12 }}>
                   {saveMsg}
                 </p>
               )}

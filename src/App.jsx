@@ -12,10 +12,10 @@ import Gamificacao from './pages/Gamificacao'
 
 function PortalLayout({ children }) {
   return (
-    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--surface)' }}>
       <Sidebar />
-      <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        {children}
+      <main className="portal-main">
+        <div className="portal-scroll">{children}</div>
       </main>
     </div>
   )
@@ -24,7 +24,7 @@ function PortalLayout({ children }) {
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return (
-    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)' }}>
+    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface)' }}>
       <div className="spinner" />
     </div>
   )

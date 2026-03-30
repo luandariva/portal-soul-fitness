@@ -15,9 +15,9 @@ function clamp(value, min, max) {
 }
 
 function getRiskLevel(score) {
-  if (score >= 70) return { label: 'Alto', color: 'var(--red)', bg: 'rgba(248,113,113,.11)', border: 'rgba(248,113,113,.35)' }
-  if (score >= 40) return { label: 'Médio', color: 'rgb(251,191,36)', bg: 'rgba(251,191,36,.1)', border: 'rgba(251,191,36,.3)' }
-  return { label: 'Baixo', color: 'var(--lime)', bg: 'rgba(201,242,77,.11)', border: 'rgba(201,242,77,.3)' }
+  if (score >= 70) return { label: 'Alto', color: 'var(--state-danger)', bg: 'rgba(198, 40, 40, 0.1)', border: 'rgba(198, 40, 40, 0.2)' }
+  if (score >= 40) return { label: 'Médio', color: 'var(--state-warning)', bg: 'rgba(230, 81, 0, 0.1)', border: 'rgba(230, 81, 0, 0.2)' }
+  return { label: 'Baixo', color: 'var(--color-primary)', bg: 'rgba(0, 6, 102, 0.08)', border: 'rgba(0, 6, 102, 0.12)' }
 }
 
 function formatDateTime(dateValue) {
@@ -178,54 +178,45 @@ export default function RiscoCancelamento() {
     <div style={{ padding: '32px 36px', overflowY: 'auto', flex: 1 }}>
       <div className="anim" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 22 }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800 }}>
+          <h1 className="headline-lg" style={{ fontSize: 28, color: 'var(--color-primary)' }}>
             Risco de cancelamento
           </h1>
-          <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 2 }}>
+          <p style={{ fontSize: 13, color: 'var(--on-surface-variant)', marginTop: 4 }}>
             Identifique alunos com baixa atividade recente para ação proativa.
           </p>
         </div>
       </div>
 
-      <div className="anim-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 18 }}>
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-          <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.07em' }}>Alto risco</p>
-          <p style={{ marginTop: 6, fontSize: 24, fontWeight: 800, color: 'var(--red)' }}>{kpis.alto}</p>
+      <div className="anim-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16, marginBottom: 20 }}>
+        <div className="card-kinetic">
+          <p className="label-sm" style={{ marginBottom: 8 }}>Alto risco</p>
+          <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: 'var(--state-danger)' }}>{kpis.alto}</p>
         </div>
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-          <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.07em' }}>Médio risco</p>
-          <p style={{ marginTop: 6, fontSize: 24, fontWeight: 800, color: 'rgb(251,191,36)' }}>{kpis.medio}</p>
+        <div className="card-kinetic">
+          <p className="label-sm" style={{ marginBottom: 8 }}>Médio risco</p>
+          <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: 'var(--state-warning)' }}>{kpis.medio}</p>
         </div>
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-          <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.07em' }}>Sem atividade</p>
-          <p style={{ marginTop: 6, fontSize: 24, fontWeight: 800 }}>{kpis.semAtividade}</p>
+        <div className="card-kinetic">
+          <p className="label-sm" style={{ marginBottom: 8 }}>Sem atividade</p>
+          <p className="metric-value" style={{ fontSize: 26, fontWeight: 600 }}>{kpis.semAtividade}</p>
         </div>
-        <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-          <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.07em' }}>Base total</p>
-          <p style={{ marginTop: 6, fontSize: 24, fontWeight: 800 }}>{kpis.total}</p>
+        <div className="card-kinetic">
+          <p className="label-sm" style={{ marginBottom: 8 }}>Base total</p>
+          <p className="metric-value" style={{ fontSize: 26, fontWeight: 600 }}>{kpis.total}</p>
         </div>
       </div>
 
-      <div
-        className="anim-2"
-        style={{
-          marginBottom: 14,
-          background: 'var(--bg-2)',
-          border: '1px solid var(--border)',
-          borderRadius: 10,
-          padding: '12px 14px',
-        }}
-      >
-        <p style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Critérios do risco de cancelamento</p>
-        <p style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6 }}>
+      <div className="anim-2 card-kinetic" style={{ marginBottom: 16 }}>
+        <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: 'var(--color-primary)' }}>Critérios do risco de cancelamento</p>
+        <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', lineHeight: 1.6 }}>
           O score vai de 0 a 99 e combina <strong>tempo sem atividade</strong> + <strong>atividades nos últimos 7 dias</strong>.
           Faixas: <strong>Alto</strong> (70-99), <strong>Médio</strong> (40-69) e <strong>Baixo</strong> (0-39).
         </p>
-        <p style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6, marginTop: 6 }}>
+        <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', lineHeight: 1.6, marginTop: 6 }}>
           Base por inatividade: sem atividade = 95, até 3 dias = 15, até 7 dias = 35, até 14 dias = 55, até 21 dias = 75, acima de 21 dias = 90.
           Ajuste por frequência: 6+ atividades (-25), 3-5 (-10), 0-1 (+10).
         </p>
-        <p style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6, marginTop: 6 }}>
+        <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', lineHeight: 1.6, marginTop: 6 }}>
           Peso de refeições (7 dias): 14+ refeições (-10), 7-13 (-5), nenhuma refeição (+5).
         </p>
       </div>
@@ -250,11 +241,10 @@ export default function RiscoCancelamento() {
       {error && (
         <div style={{
           marginBottom: 14,
-          background: 'rgba(248,113,113,.08)',
-          border: '1px solid rgba(248,113,113,.35)',
-          borderRadius: 10,
-          padding: '10px 12px',
-          color: 'var(--red)',
+          background: 'rgba(198, 40, 40, 0.08)',
+          borderRadius: 14,
+          padding: '12px 14px',
+          color: 'var(--state-danger)',
           fontSize: 12.5,
           fontWeight: 600,
         }}>
@@ -262,9 +252,9 @@ export default function RiscoCancelamento() {
         </div>
       )}
 
-      <div className="anim-3" style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+      <div className="anim-3 card-kinetic" style={{ padding: '12px 8px 20px' }}>
         <div className="table-wrap">
-          <table>
+          <table className="table-kinetic">
             <thead>
               <tr>
                 <th>Aluno</th>
@@ -279,14 +269,14 @@ export default function RiscoCancelamento() {
             <tbody>
               {loading && (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)' }}>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--on-surface-variant)', background: 'transparent' }}>
                     Carregando análise...
                   </td>
                 </tr>
               )}
               {!loading && filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--text-3)' }}>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: 32, color: 'var(--on-surface-variant)', background: 'transparent' }}>
                     Nenhum aluno encontrado para este filtro.
                   </td>
                 </tr>
@@ -302,21 +292,22 @@ export default function RiscoCancelamento() {
                           width: 32,
                           height: 32,
                           borderRadius: '50%',
-                          background: 'var(--bg-4)',
-                          border: '1px solid var(--border-2)',
+                          background: 'var(--surface-container-low)',
+                          boxShadow: '0 4px 16px rgba(0,6,102,0.06)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           fontSize: 12,
                           fontWeight: 700,
-                          color: 'var(--lime)',
+                          color: 'var(--color-secondary)',
+                          fontFamily: 'var(--font-mono)',
                           flexShrink: 0,
                         }}>
                           {initials}
                         </div>
                         <div>
                           <p style={{ fontWeight: 500 }}>{label}</p>
-                          <p style={{ fontSize: 11, color: 'var(--text-3)' }}>{row.email || '—'}</p>
+                          <p style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>{row.email || '—'}</p>
                         </div>
                       </div>
                     </td>
@@ -324,25 +315,24 @@ export default function RiscoCancelamento() {
                       <span style={{
                         background: row.risk.bg,
                         color: row.risk.color,
-                        border: `1px solid ${row.risk.border}`,
                         borderRadius: 999,
-                        padding: '4px 9px',
+                        padding: '6px 12px',
                         fontSize: 11,
                         fontWeight: 700,
                       }}>
                         {row.risk.label} ({row.riskScore}%)
                       </span>
                     </td>
-                    <td style={{ color: 'var(--text-2)' }}>
+                    <td style={{ color: 'var(--on-surface-variant)' }}>
                       {row.daysWithout === null ? 'Sem histórico' : `${row.daysWithout} dia${row.daysWithout !== 1 ? 's' : ''}`}
                     </td>
-                    <td style={{ fontWeight: 600, color: row.activities7d > 0 ? 'var(--lime)' : 'var(--text-3)' }}>
+                    <td className="metric-value" style={{ fontWeight: 600, color: row.activities7d > 0 ? 'var(--color-secondary)' : 'var(--on-surface-variant)' }}>
                       {row.activities7d}
                     </td>
-                    <td style={{ fontWeight: 600, color: row.refeicoes7d > 0 ? 'var(--lime)' : 'var(--text-3)' }}>
+                    <td className="metric-value" style={{ fontWeight: 600, color: row.refeicoes7d > 0 ? 'var(--color-secondary)' : 'var(--on-surface-variant)' }}>
                       {row.refeicoes7d}
                     </td>
-                    <td style={{ color: 'var(--text-3)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
+                    <td style={{ color: 'var(--on-surface-variant)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
                       {formatDateTime(row.lastActivityAt)}
                     </td>
                     <td>

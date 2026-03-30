@@ -16,9 +16,9 @@ function clamp(value, min, max) {
 }
 
 function getRiskLevel(score) {
-  if (score >= 70) return { label: 'Alto', color: 'var(--red)', bg: 'rgba(248,113,113,.11)', border: 'rgba(248,113,113,.35)' }
-  if (score >= 40) return { label: 'Médio', color: 'rgb(251,191,36)', bg: 'rgba(251,191,36,.1)', border: 'rgba(251,191,36,.3)' }
-  return { label: 'Baixo', color: 'var(--lime)', bg: 'rgba(201,242,77,.11)', border: 'rgba(201,242,77,.3)' }
+  if (score >= 70) return { label: 'Alto', color: 'var(--state-danger)', bg: 'rgba(198, 40, 40, 0.1)', border: 'rgba(198, 40, 40, 0.2)' }
+  if (score >= 40) return { label: 'Médio', color: 'var(--state-warning)', bg: 'rgba(230, 81, 0, 0.1)', border: 'rgba(230, 81, 0, 0.2)' }
+  return { label: 'Baixo', color: 'var(--color-primary)', bg: 'rgba(0, 6, 102, 0.08)', border: 'rgba(0, 6, 102, 0.12)' }
 }
 
 function calcRisk({ lastActivityAt, activities7d, refeicoes7d }) {
@@ -161,11 +161,11 @@ function getMacroSeries(refeicoes, metaMacros) {
 
 function Tab({ active, onClick, children }) {
   return (
-    <button onClick={onClick} style={{
-      padding: '8px 16px', border: 'none', background: 'none',
-      color: active ? 'var(--lime)' : 'var(--text-3)',
-      fontWeight: active ? 600 : 400, fontSize: 13.5,
-      borderBottom: active ? '2px solid var(--lime)' : '2px solid transparent',
+    <button type="button" onClick={onClick} style={{
+      padding: '10px 16px', background: 'none',
+      color: active ? 'var(--color-primary)' : 'var(--on-surface-variant)',
+      fontWeight: active ? 600 : 500, fontSize: 13.5,
+      borderBottom: active ? '2px solid var(--color-secondary)' : '2px solid transparent',
       transition: 'all .15s', cursor: 'pointer',
     }}>
       {children}
@@ -175,18 +175,16 @@ function Tab({ active, onClick, children }) {
 
 function Secao({ title, children, action }) {
   return (
-    <div style={{
-      background: 'var(--bg-2)', border: '1px solid var(--border)',
-      borderRadius: 12, overflow: 'hidden', marginBottom: 16,
-    }}>
+    <div className="card-kinetic" style={{ padding: 0, overflow: 'hidden', marginBottom: 18 }}>
       <div style={{
-        padding: '14px 20px', borderBottom: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '16px 22px',
+        background: 'var(--surface-container)',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
       }}>
-        <p style={{ fontWeight: 600, fontSize: 14 }}>{title}</p>
+        <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-primary)' }}>{title}</p>
         {action}
       </div>
-      <div style={{ padding: 20 }}>{children}</div>
+      <div style={{ padding: 22 }}>{children}</div>
     </div>
   )
 }
@@ -423,7 +421,7 @@ export default function AlunoDetalhe() {
   )
   if (!aluno) return (
     <div style={{ flex: 1, padding: 36 }}>
-      <p style={{ color: 'var(--text-3)' }}>Aluno não encontrado.</p>
+      <p style={{ color: 'var(--on-surface-variant)' }}>Aluno não encontrado.</p>
       <button className="btn btn-ghost" style={{ marginTop: 12 }} onClick={() => navigate('/alunos')}>← Voltar</button>
     </div>
   )
@@ -451,50 +449,49 @@ export default function AlunoDetalhe() {
 
   return (
     <div style={{ flex: 1, overflowY: 'auto' }}>
-      {/* Header */}
       <div style={{
         padding: '24px 36px 0',
-        borderBottom: '1px solid var(--border)',
-        background: 'var(--bg-2)',
+        background: 'var(--surface-container-lowest)',
+        boxShadow: '0 12px 40px rgba(0,6,102,0.04)',
       }}>
-        <button className="btn btn-ghost" style={{ height: 28, fontSize: 12, marginBottom: 16 }} onClick={() => navigate('/alunos')}>
+        <button type="button" className="btn btn-ghost" style={{ height: 32, fontSize: 12, marginBottom: 16 }} onClick={() => navigate('/alunos')}>
           ← Alunos
         </button>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 20, marginBottom: 22, flexWrap: 'wrap' }}>
           <div style={{
-            width: 56, height: 56, borderRadius: '50%',
-            background: 'var(--bg-4)', border: '1px solid var(--border-2)',
+            width: 58, height: 58, borderRadius: '50%',
+            background: 'var(--surface-container-low)',
+            boxShadow: '0 12px 32px rgba(0,6,102,0.1)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 20, fontWeight: 800, color: 'var(--lime)',
+            fontSize: 20, fontWeight: 800, color: 'var(--color-secondary)', fontFamily: 'var(--font-mono)',
           }}>{ini}</div>
-          <div style={{ flex: 1 }}>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800 }}>{nome}</h1>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-              <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{aluno.email}</span>
-              {aluno.telefone && <span style={{ fontSize: 12, color: 'var(--text-3)' }}>· +{aluno.telefone}</span>}
-              {aluno.objetivo && <span className="tag tag-blue" style={{ marginLeft: 4 }}>{objetivoMap[aluno.objetivo] || aluno.objetivo}</span>}
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <h1 className="headline-lg" style={{ fontSize: 24, color: 'var(--color-primary)' }}>{nome}</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>{aluno.email}</span>
+              {aluno.telefone && <span style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>· +{aluno.telefone}</span>}
+              {aluno.objetivo && <span className="tag tag-lime" style={{ marginLeft: 4 }}>{objetivoMap[aluno.objetivo] || aluno.objetivo}</span>}
             </div>
           </div>
 
-          {/* Mini stats */}
-          <div style={{ display: 'flex', gap: 20 }}>
+          <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
             {[
               { label: 'Treinos prescritos', value: treinos.length },
               { label: 'Treinos realizados', value: realizados.length },
-              { label: 'Pts esta semana', value: gamif?.pontos || 0, accent: 'var(--lime)' },
+              { label: 'Pts esta semana', value: gamif?.pontos || 0, accent: 'var(--color-secondary)' },
               { label: 'Badges', value: badges.length },
             ].map(s => (
-              <div key={s.label} style={{ textAlign: 'center' }}>
-                <p style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, color: s.accent || 'var(--text)', lineHeight: 1 }}>
+              <div key={s.label} style={{ textAlign: 'left', minWidth: 88 }}>
+                <p className="metric-value" style={{ fontSize: 22, fontWeight: 600, color: s.accent || 'var(--on-surface)', lineHeight: 1 }}>
                   {s.value}
                 </p>
-                <p style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 3 }}>{s.label}</p>
+                <p style={{ fontSize: 11, color: 'var(--on-surface-variant)', marginTop: 4 }}>{s.label}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 0, borderTop: '1px solid var(--border)', marginTop: 4 }}>
+        <div style={{ display: 'flex', gap: 0, flexWrap: 'wrap', marginTop: 8, background: 'var(--surface-container)', marginLeft: -36, marginRight: -36, paddingLeft: 36, paddingRight: 36 }}>
           {[
             { id: 'treinos', label: 'Treinos' },
             { id: 'historico', label: 'Histórico' },
@@ -522,8 +519,8 @@ export default function AlunoDetalhe() {
 
             {treinos.length === 0 && (
               <div style={{
-                background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12,
-                padding: '40px 24px', textAlign: 'center', color: 'var(--text-3)',
+                background: 'var(--surface-container-lowest)', borderRadius: 16,
+                padding: '40px 24px', textAlign: 'center', color: 'var(--on-surface-variant)',
               }}>
                 <p style={{ fontSize: 32, marginBottom: 8 }}>🏋️</p>
                 <p>Nenhum treino prescrito ainda.</p>
@@ -538,13 +535,14 @@ export default function AlunoDetalhe() {
                 const exs = Array.isArray(t.exercicios) ? t.exercicios : []
                 return (
                   <div key={t.id} style={{
-                    background: 'var(--bg-2)', border: '1px solid var(--border)',
-                    borderRadius: 12, padding: 16,
+                    background: 'var(--surface-container-lowest)',
+                    borderRadius: 16, padding: 16,
+                    boxShadow: '0 1px 0 rgba(0,6,102,0.04)',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10 }}>
                       <div>
                         <p style={{ fontWeight: 600, fontSize: 14 }}>{t.nome}</p>
-                        <p style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>
+                        <p style={{ fontSize: 11, color: 'var(--on-surface-variant)', marginTop: 2 }}>
                           {t.personais?.nome || (t.criado_pelo_aluno ? 'Criado pelo aluno' : 'Sem personal')}
                         </p>
                       </div>
@@ -556,14 +554,14 @@ export default function AlunoDetalhe() {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {exs.slice(0, 4).map((ex, i) => (
-                        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-2)' }}>
+                        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--on-surface-variant)' }}>
                           <span>{ex.nome}</span>
-                          <span style={{ color: 'var(--text-3)' }}>{ex.series}x{ex.repeticoes || 'falha'}{ex.carga ? ` · ${ex.carga}kg` : ''}</span>
+                          <span style={{ color: 'var(--on-surface-variant)' }}>{ex.series}x{ex.repeticoes || 'falha'}{ex.carga ? ` · ${ex.carga}kg` : ''}</span>
                         </div>
                       ))}
-                      {exs.length > 4 && <p style={{ fontSize: 11, color: 'var(--text-3)' }}>+{exs.length - 4} mais</p>}
+                      {exs.length > 4 && <p style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>+{exs.length - 4} mais</p>}
                     </div>
-                    <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)', fontSize: 11, color: 'var(--text-3)' }}>
+                    <div style={{ marginTop: 12, paddingTop: 12, boxShadow: '0 -1px 0 rgba(0,6,102,0.06)', fontSize: 11, color: 'var(--on-surface-variant)' }}>
                       {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }).format(new Date(t.created_at))}
                       {' · '}{exs.length} exercício{exs.length !== 1 ? 's' : ''}
                       {Number.isFinite(Number(t.duracao_prevista_min)) ? ` · ${Math.round(Number(t.duracao_prevista_min))} min` : ''}
@@ -581,9 +579,9 @@ export default function AlunoDetalhe() {
           <div className="anim">
             <p style={{ fontWeight: 600, marginBottom: 16 }}>Treinos realizados ({realizados.length})</p>
             {realizados.length === 0 && (
-              <p style={{ color: 'var(--text-3)', fontSize: 13 }}>Nenhum treino registrado ainda.</p>
+              <p style={{ color: 'var(--on-surface-variant)', fontSize: 13 }}>Nenhum treino registrado ainda.</p>
             )}
-            <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+            <div style={{ background: 'var(--surface-container-lowest)', borderRadius: 16, overflow: 'hidden' }}>
               {realizados.map((r, i) => {
                 const exs = Array.isArray(r.exercicios) ? r.exercicios : []
                 const dur = r.duracao_min ? `${r.duracao_min} min` : '—'
@@ -592,13 +590,13 @@ export default function AlunoDetalhe() {
                 return (
                   <div key={r.id} style={{
                     padding: '12px 18px',
-                    borderBottom: i < realizados.length - 1 ? '1px solid var(--border)' : 'none',
+                    boxShadow: i < realizados.length - 1 ? 'inset 0 -1px 0 rgba(0,6,102,0.06)' : 'none',
                     display: 'flex', alignItems: 'center', gap: 12,
                   }}>
                     <div style={{
                       width: 36, height: 36, borderRadius: 8, flexShrink: 0,
-                      background: r.concluido ? 'rgba(75,240,122,.1)' : 'var(--bg-4)',
-                      border: `1px solid ${r.concluido ? 'rgba(75,240,122,.25)' : 'var(--border)'}`,
+                      background: r.concluido ? 'rgba(46, 125, 50, 0.12)' : 'var(--surface-container-low)',
+                      boxShadow: r.concluido ? 'none' : '0 1px 0 rgba(0,6,102,0.05)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: 14,
                     }}>
@@ -606,11 +604,11 @@ export default function AlunoDetalhe() {
                     </div>
                     <div style={{ flex: 1 }}>
                       <p style={{ fontSize: 13, fontWeight: 500 }}>{r.nome || 'Treino'}</p>
-                      <p style={{ fontSize: 11, color: 'var(--text-3)' }}>
+                      <p style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>
                         {exs.length} exercício{exs.length !== 1 ? 's' : ''} · {dur} · {kcal}
                       </p>
                     </div>
-                    <span style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>{when}</span>
+                    <span style={{ fontSize: 11, color: 'var(--on-surface-variant)', fontFamily: 'var(--font-mono)' }}>{when}</span>
                     {r.concluido && <span className="tag tag-green">Concluído</span>}
                   </div>
                 )
@@ -621,12 +619,12 @@ export default function AlunoDetalhe() {
               Desafios concluídos ({desafiosConcluidos.length})
             </p>
             {desafiosConcluidos.length === 0 && (
-              <p style={{ color: 'var(--text-3)', fontSize: 13 }}>
+              <p style={{ color: 'var(--on-surface-variant)', fontSize: 13 }}>
                 Nenhum desafio concluído ainda.
               </p>
             )}
             {desafiosConcluidos.length > 0 && (
-              <div style={{ background: 'var(--bg-2)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+              <div style={{ background: 'var(--surface-container-lowest)', borderRadius: 16, overflow: 'hidden' }}>
                 {desafiosConcluidos.map((d, i) => {
                   const when = new Intl.DateTimeFormat('pt-BR', {
                     day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit',
@@ -635,14 +633,14 @@ export default function AlunoDetalhe() {
                   return (
                     <div key={d.id} style={{
                       padding: '12px 18px',
-                      borderBottom: i < desafiosConcluidos.length - 1 ? '1px solid var(--border)' : 'none',
+                      boxShadow: i < desafiosConcluidos.length - 1 ? 'inset 0 -1px 0 rgba(0,6,102,0.06)' : 'none',
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
                     }}>
                       <div>
                         <p style={{ fontSize: 13, fontWeight: 600 }}>
                           {d.desafios_semanais?.titulo || 'Desafio semanal'}
                         </p>
-                        <p style={{ fontSize: 11, color: 'var(--text-3)' }}>{when}</p>
+                        <p style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>{when}</p>
                       </div>
                       <span className="tag tag-lime">+{pontos} pts</span>
                     </div>
@@ -657,7 +655,7 @@ export default function AlunoDetalhe() {
         {tab === 'nutricao' && (
           <div className="anim">
             {nutriLoading && (
-              <p style={{ fontSize: 13, color: 'var(--text-3)', marginBottom: 16 }}>
+              <p style={{ fontSize: 13, color: 'var(--on-surface-variant)', marginBottom: 16 }}>
                 Carregando dados de nutrição...
               </p>
             )}
@@ -665,10 +663,9 @@ export default function AlunoDetalhe() {
               <div style={{
                 marginBottom: 16,
                 background: 'rgba(248,113,113,.08)',
-                border: '1px solid rgba(248,113,113,.35)',
-                borderRadius: 10,
+                borderRadius: 14,
                 padding: '10px 12px',
-                color: 'var(--red)',
+                color: 'var(--state-danger)',
                 fontSize: 12.5,
                 fontWeight: 600,
               }}>
@@ -680,7 +677,7 @@ export default function AlunoDetalhe() {
               <>
                 <Secao title="Meta de macros">
                   {!metaMacros && (
-                    <p style={{ fontSize: 13, color: 'var(--text-3)' }}>
+                    <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
                       Nenhuma meta de macros cadastrada.
                     </p>
                   )}
@@ -704,10 +701,10 @@ export default function AlunoDetalhe() {
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(120px, 1fr))', gap: 10, marginBottom: 14 }}>
                             {cards.map(card => (
                               <div key={card.label} style={{
-                                background: 'var(--bg-3)', border: '1px solid var(--border)',
+                                background: 'var(--surface-container)', border: 'none',
                                 borderRadius: 10, padding: '10px 12px',
                               }}>
-                                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 4 }}>
+                                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: 'var(--on-surface-variant)', marginBottom: 4 }}>
                                   {card.label}
                                 </p>
                                 <p style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 800 }}>
@@ -722,7 +719,7 @@ export default function AlunoDetalhe() {
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                             {extraEntries.map(([key, value]) => (
                               <div key={key}>
-                                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--text-3)', marginBottom: 4 }}>
+                                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--on-surface-variant)', marginBottom: 4 }}>
                                   {labelFromKey(key)}
                                 </p>
                                 <p style={{ fontSize: 14 }}>{formatValue(key, value)}</p>
@@ -737,7 +734,7 @@ export default function AlunoDetalhe() {
 
                 <Secao title="Macros atingidos por dia (%)">
                   {macroSeries.length === 0 && (
-                    <p style={{ fontSize: 13, color: 'var(--text-3)' }}>
+                    <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
                       Sem dados suficientes de refeições para montar o gráfico.
                     </p>
                   )}
@@ -754,21 +751,21 @@ export default function AlunoDetalhe() {
                         ].map(item => (
                           <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <span style={{ width: 10, height: 10, borderRadius: 999, background: item.color }} />
-                            <span style={{ fontSize: 12, color: 'var(--text-2)' }}>{item.label}</span>
+                            <span style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>{item.label}</span>
                           </div>
                         ))}
-                        <span style={{ fontSize: 11, color: 'var(--text-3)' }}>
+                        <span style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>
                           Escala de 0% a 200% da meta
                         </span>
                       </div>
-                      <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg-3)' }}>
+                      <div style={{ overflowX: 'auto', borderRadius: 14, background: 'var(--surface-container)' }}>
                         <svg width={chartW} height={chartH} role="img" aria-label="Evolução dos macros atingidos por dia">
                           {[0, 50, 100, 150, 200].map(tick => {
                             const y = getY(tick)
                             return (
                               <g key={tick}>
-                                <line x1={padX} y1={y} x2={chartW - padX} y2={y} stroke="var(--border)" strokeDasharray={tick === 100 ? '0' : '3 3'} />
-                                <text x={6} y={y + 4} fill="var(--text-3)" fontSize="10">{tick}%</text>
+                                <line x1={padX} y1={y} x2={chartW - padX} y2={y} stroke="rgba(0,6,102,0.1)" strokeDasharray={tick === 100 ? '0' : '3 3'} />
+                                <text x={6} y={y + 4} fill="var(--on-surface-variant)" fontSize="10">{tick}%</text>
                               </g>
                             )
                           })}
@@ -786,7 +783,7 @@ export default function AlunoDetalhe() {
                               <circle cx={getX(i)} cy={getY(point.protPct)} r="3.5" fill="#4bf07a" />
                               <circle cx={getX(i)} cy={getY(point.carbPct)} r="3.5" fill="#60a5fa" />
                               <circle cx={getX(i)} cy={getY(point.gordPct)} r="3.5" fill="#f59e0b" />
-                              <text x={getX(i)} y={chartH - 2} textAnchor="middle" fill="var(--text-3)" fontSize="10">
+                              <text x={getX(i)} y={chartH - 2} textAnchor="middle" fill="var(--on-surface-variant)" fontSize="10">
                                 {point.label}
                               </text>
                             </g>
@@ -799,7 +796,7 @@ export default function AlunoDetalhe() {
 
                 <Secao title={`Últimas refeições (${refeicoes.length})`}>
                   {refeicoes.length === 0 && (
-                    <p style={{ fontSize: 13, color: 'var(--text-3)' }}>
+                    <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
                       Nenhuma refeição registrada.
                     </p>
                   )}
@@ -811,22 +808,22 @@ export default function AlunoDetalhe() {
                         const entries = getDisplayEntries(ref, dateKey ? [dateKey] : [])
                         return (
                           <div key={ref.id || i} style={{
-                            background: 'var(--bg-3)', border: '1px solid var(--border)',
+                            background: 'var(--surface-container)', border: 'none',
                             borderRadius: 10, padding: '12px 14px',
                           }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
                               <p style={{ fontSize: 13, fontWeight: 700 }}>{titulo}</p>
-                              <span style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>
+                              <span style={{ fontSize: 11, color: 'var(--on-surface-variant)', fontFamily: 'var(--font-mono)' }}>
                                 {dateKey ? formatValue(dateKey, ref[dateKey]) : '—'}
                               </span>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                               {entries.map(([key, value]) => (
                                 <div key={key}>
-                                  <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 3 }}>
+                                  <p style={{ fontSize: 10.5, fontWeight: 600, textTransform: 'uppercase', color: 'var(--on-surface-variant)', marginBottom: 3 }}>
                                     {labelFromKey(key)}
                                   </p>
-                                  <p style={{ fontSize: 12.5, color: 'var(--text-2)' }}>{formatValue(key, value)}</p>
+                                  <p style={{ fontSize: 12.5, color: 'var(--on-surface-variant)' }}>{formatValue(key, value)}</p>
                                 </div>
                               ))}
                             </div>
@@ -846,16 +843,17 @@ export default function AlunoDetalhe() {
           <div className="anim">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }}>
               {[
-                { label: 'Pontos esta semana', value: gamif?.pontos || 0, accent: 'var(--lime)' },
+                { label: 'Pontos esta semana', value: gamif?.pontos || 0, accent: 'var(--color-secondary)' },
                 { label: 'Bônus desafio', value: gamif?.detalhe?.bonus_desafio || 0, accent: '#efb144' },
                 { label: 'Posição no ranking', value: rankingAluno.posicao ? `#${rankingAluno.posicao}` : '—', accent: 'var(--blue)' },
                 { label: 'Badges obtidos', value: badges.length },
               ].map(s => (
                 <div key={s.label} style={{
-                  background: 'var(--bg-2)', border: '1px solid var(--border)',
-                  borderRadius: 10, padding: '16px 18px',
+                  background: 'var(--surface-container-lowest)',
+                  borderRadius: 16, padding: '16px 18px',
+                  boxShadow: '0 1px 0 rgba(0,6,102,0.04)',
                 }}>
-                  <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--text-3)', marginBottom: 6 }}>
+                  <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--on-surface-variant)', marginBottom: 6 }}>
                     {s.label}
                   </p>
                   <p style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800, color: s.accent || 'var(--text)' }}>
@@ -868,32 +866,33 @@ export default function AlunoDetalhe() {
             <Secao title="Ranking do aluno">
               {rankingAluno.posicao ? (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                  <p style={{ fontSize: 13, color: 'var(--text-2)' }}>
+                  <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
                     {nome} está em <strong>#{rankingAluno.posicao}</strong>
                     {rankingAluno.total ? ` de ${rankingAluno.total}` : ''} no ranking geral.
                   </p>
                   <span className="tag tag-blue">{rankingAluno.pontos} pts</span>
                 </div>
               ) : (
-                <p style={{ fontSize: 13, color: 'var(--text-3)' }}>
+                <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
                   Este aluno ainda não aparece no ranking geral.
                 </p>
               )}
             </Secao>
 
             <Secao title="Badges">
-              {badges.length === 0 && <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Ainda sem conquistas.</p>}
+              {badges.length === 0 && <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Ainda sem conquistas.</p>}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {badges.map(ub => (
                   <div key={ub.id} style={{
-                    background: 'var(--bg-3)', border: '1px solid rgba(201,242,77,.2)',
-                    borderRadius: 10, padding: '10px 14px',
+                    background: 'var(--surface-container)',
+                    borderRadius: 14, padding: '10px 14px',
+                    boxShadow: '0 1px 0 rgba(0,6,102,0.05)',
                     display: 'flex', alignItems: 'center', gap: 10,
                   }}>
                     <span style={{ fontSize: 22 }}>{ub.badge?.icone || '★'}</span>
                     <div>
                       <p style={{ fontSize: 13, fontWeight: 600 }}>{ub.badge?.titulo || 'Badge'}</p>
-                      <p style={{ fontSize: 11, color: 'var(--text-3)' }}>
+                      <p style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>
                         {new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(ub.concedido_em))}
                       </p>
                     </div>
@@ -922,7 +921,7 @@ export default function AlunoDetalhe() {
                   { label: 'Nome no ranking', value: aluno.display_name || '—' },
                 ].map(item => (
                   <div key={item.label}>
-                    <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--text-3)', marginBottom: 4 }}>
+                    <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--on-surface-variant)', marginBottom: 4 }}>
                       {item.label}
                     </p>
                     <p style={{ fontSize: 14 }}>{item.value}</p>
@@ -942,7 +941,7 @@ export default function AlunoDetalhe() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
                     <div style={{
                       background: riscoData.level.bg,
-                      border: `1px solid ${riscoData.level.border}`,
+                      border: 'none',
                       borderRadius: 16,
                       padding: '16px 24px',
                       display: 'flex',
@@ -950,49 +949,48 @@ export default function AlunoDetalhe() {
                       alignItems: 'center',
                       minWidth: 140
                     }}>
-                      <span style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--text-3)', fontWeight: 600 }}>Score</span>
+                      <span style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--on-surface-variant)', fontWeight: 600 }}>Score</span>
                       <span style={{ fontSize: 36, fontWeight: 800, color: riscoData.level.color }}>{riscoData.score}%</span>
                       <span style={{ fontSize: 14, fontWeight: 700, color: riscoData.level.color, marginTop: 4 }}>{riscoData.level.label}</span>
                     </div>
                     
                     <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12 }}>
-                      <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-                        <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.07em', fontWeight: 600 }}>Dias Inativo</p>
+                      <div style={{ background: 'var(--surface-container)', border: 'none', borderRadius: 10, padding: 14 }}>
+                        <p style={{ fontSize: 11, color: 'var(--on-surface-variant)', textTransform: 'uppercase', letterSpacing: '.07em', fontWeight: 600 }}>Dias Inativo</p>
                         <p style={{ marginTop: 6, fontSize: 22, fontWeight: 800 }}>{riscoData.daysWithout === null ? '—' : riscoData.daysWithout}</p>
                       </div>
-                      <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-                        <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.07em', fontWeight: 600 }}>Ativ. (7 dias)</p>
+                      <div style={{ background: 'var(--surface-container)', border: 'none', borderRadius: 10, padding: 14 }}>
+                        <p style={{ fontSize: 11, color: 'var(--on-surface-variant)', textTransform: 'uppercase', letterSpacing: '.07em', fontWeight: 600 }}>Ativ. (7 dias)</p>
                         <p style={{ marginTop: 6, fontSize: 22, fontWeight: 800 }}>{riscoData.activities7d}</p>
                       </div>
-                      <div style={{ background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 10, padding: 14 }}>
-                        <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.07em', fontWeight: 600 }}>Ref. (7 dias)</p>
+                      <div style={{ background: 'var(--surface-container)', border: 'none', borderRadius: 10, padding: 14 }}>
+                        <p style={{ fontSize: 11, color: 'var(--on-surface-variant)', textTransform: 'uppercase', letterSpacing: '.07em', fontWeight: 600 }}>Ref. (7 dias)</p>
                         <p style={{ marginTop: 6, fontSize: 22, fontWeight: 800 }}>{riscoData.refeicoes7d}</p>
                       </div>
                     </div>
                   </div>
 
                   <div style={{
-                    background: 'var(--bg-2)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 10,
-                    padding: '12px 14px',
+                    background: 'var(--surface-container)',
+                    borderRadius: 14,
+                    padding: '14px 16px',
                   }}>
                     <p style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Critérios do risco de cancelamento</p>
-                    <p style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6 }}>
+                    <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', lineHeight: 1.6 }}>
                       O score vai de 0 a 99 e combina <strong>tempo sem atividade</strong> + <strong>atividades nos últimos 7 dias</strong>.
                       Faixas: <strong>Alto</strong> (70-99), <strong>Médio</strong> (40-69) e <strong>Baixo</strong> (0-39).
                     </p>
-                    <p style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6, marginTop: 6 }}>
+                    <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', lineHeight: 1.6, marginTop: 6 }}>
                       Base por inatividade: sem atividade = 95, até 3 dias = 15, até 7 dias = 35, até 14 dias = 55, até 21 dias = 75, acima de 21 dias = 90.
                       Ajuste por frequência: 6+ atividades (-25), 3-5 (-10), 0-1 (+10).
                     </p>
-                    <p style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.6, marginTop: 6 }}>
+                    <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', lineHeight: 1.6, marginTop: 6 }}>
                       Peso de refeições (7 dias): 14+ refeições (-10), 7-13 (-5), nenhuma refeição (+5).
                     </p>
                   </div>
                 </div>
               ) : (
-                <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Carregando dados de risco...</p>
+                <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Carregando dados de risco...</p>
               )}
             </Secao>
           </div>
@@ -1001,19 +999,11 @@ export default function AlunoDetalhe() {
 
       {/* Modal prescrição */}
       {showPrescricao && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'rgba(0,0,0,.65)',
-          display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-          zIndex: 1000, padding: 32, overflowY: 'auto',
-        }} onClick={() => { setShowPrescricao(false); setSaveMsg('') }}>
-          <div style={{
-            background: 'var(--bg-2)', border: '1px solid var(--border-2)',
-            borderRadius: 14, width: '100%', maxWidth: 760,
-            boxShadow: 'var(--shadow)', marginTop: 0,
-          }} onClick={e => e.stopPropagation()}>
-            <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <p style={{ fontWeight: 700, fontSize: 15 }}>Prescrever treino</p>
-              <button onClick={() => { setShowPrescricao(false); setSaveMsg('') }} style={{ color: 'var(--text-3)', fontSize: 18, background: 'none' }}>✕</button>
+        <div className="modal-overlay" style={{ alignItems: 'flex-start', overflowY: 'auto' }} onClick={() => { setShowPrescricao(false); setSaveMsg('') }}>
+          <div className="modal-sheet" style={{ maxWidth: 760, marginTop: 24 }} onClick={e => e.stopPropagation()}>
+            <div style={{ padding: '20px 24px', background: 'var(--surface-container)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <p style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-primary)' }}>Prescrever treino</p>
+              <button type="button" onClick={() => { setShowPrescricao(false); setSaveMsg('') }} style={{ color: 'var(--on-surface-variant)', fontSize: 18 }}>✕</button>
             </div>
             <form onSubmit={prescreverTreino} style={{ padding: 22 }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 16 }}>
@@ -1058,32 +1048,32 @@ export default function AlunoDetalhe() {
                   />
                 </div>
               </div>
-              <p style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 14 }}>
+              <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', marginBottom: 14 }}>
                 {pForm.tipo === 'general'
                   ? 'Treino geral fica disponível na base para todos os alunos (sem atribuição automática).'
                   : `Treino específico será vinculado apenas ao aluno ${nome}.`}
               </p>
               <div style={{ marginBottom: 14 }}>
-                <span style={{ fontSize: 11, color: 'var(--text-3)' }}>
+                <span style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>
                   O app do aluno calcula as calorias automaticamente com base no MET e nas métricas individuais.
                 </span>
               </div>
 
-              <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--text-3)', marginBottom: 10 }}>
+              <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--on-surface-variant)', marginBottom: 10 }}>
                 Exercícios
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
                 {pForm.exercicios.map((ex, i) => (
                   <div key={i} style={{
-                    background: 'var(--bg-3)', border: '1px solid var(--border)',
+                    background: 'var(--surface-container)', border: 'none',
                     borderRadius: 10, padding: '12px 14px',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                      <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>Exercício {i + 1}</p>
+                      <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--on-surface-variant)' }}>Exercício {i + 1}</p>
                       {pForm.exercicios.length > 1 && (
                         <button type="button" onClick={() => remEx(i)}
-                          style={{ background: 'none', color: 'var(--text-3)', fontSize: 13, lineHeight: 1 }}>✕</button>
+                          style={{ background: 'none', color: 'var(--on-surface-variant)', fontSize: 13, lineHeight: 1 }}>✕</button>
                       )}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) repeat(4, minmax(0, 1fr))', gap: 8 }}>
@@ -1120,7 +1110,7 @@ export default function AlunoDetalhe() {
                             top: '50%',
                             transform: 'translateY(-50%)',
                             fontSize: 12,
-                            color: 'var(--text-3)',
+                            color: 'var(--on-surface-variant)',
                             cursor: 'help',
                             userSelect: 'none',
                           }}
@@ -1138,7 +1128,7 @@ export default function AlunoDetalhe() {
               </button>
 
               {saveMsg && (
-                <p style={{ fontSize: 13, color: saveMsg.includes('sucesso') ? 'var(--lime)' : 'var(--red)', fontWeight: 600, marginBottom: 12 }}>
+                <p style={{ fontSize: 13, color: saveMsg.includes('sucesso') ? 'var(--color-secondary)' : 'var(--state-danger)', fontWeight: 600, marginBottom: 12 }}>
                   {saveMsg}
                 </p>
               )}

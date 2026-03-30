@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { BRAND_INITIAL, BRAND_NAME, BRAND_TAGLINE } from '../branding'
+import { BRAND_INITIAL, BRAND_LOGO_URL, BRAND_NAME, BRAND_TAGLINE } from '../branding'
+import { useState } from 'react'
 
 const NAV = [
   { path: '/dashboard', label: 'Dashboard', icon: IconGrid },
@@ -82,41 +83,60 @@ export default function Sidebar() {
   const displayName = profile?.nome || user?.email?.split('@')[0] || 'Usuário'
   const role = profile?.role === 'gestor' ? 'Gestor' : 'Personal'
   const initials = displayName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
+  const [logoError, setLogoError] = useState(false)
 
   return (
-    <aside style={{
-      width: 'var(--sidebar-w)', flexShrink: 0,
-      background: 'var(--bg-2)',
-      borderRight: '1px solid var(--border)',
-      display: 'flex', flexDirection: 'column',
-      height: '100vh', position: 'sticky', top: 0,
+    <aside className="glass-panel" style={{
+      width: 'var(--sidebar-w)',
+      flexShrink: 0,
+      background: 'rgba(226, 230, 244, 0.85)',
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100vh',
+      position: 'sticky',
+      top: 0,
+      boxShadow: '4px 0 48px rgba(0, 6, 102, 0.04)',
     }}>
-      {/* Logo */}
       <div style={{
-        padding: '20px 20px 16px',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', gap: 10,
+        padding: '22px 20px 18px',
+        background: 'rgba(255, 255, 255, 0.35)',
       }}>
-        <div style={{
-          width: 32, height: 32, borderRadius: 8,
-          background: 'var(--lime)', color: '#111',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 13,
-        }}>
-          {BRAND_INITIAL}
-        </div>
-        <div>
-          <p style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 15, lineHeight: 1 }}>
-            {BRAND_NAME}
-          </p>
-          <p style={{ fontSize: 10, color: 'var(--text-3)', letterSpacing: '.06em', textTransform: 'uppercase' }}>
-            {BRAND_TAGLINE}
-          </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{
+            width: 36,
+            height: 36,
+            borderRadius: 12,
+            background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-container))',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+            boxShadow: '0 12px 32px rgba(0, 6, 102, 0.15)',
+          }}>
+            {!logoError ? (
+              <img
+                src={BRAND_LOGO_URL}
+                alt={BRAND_NAME}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                onError={() => setLogoError(true)}
+              />
+            ) : (
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 14 }}>{BRAND_INITIAL}</span>
+            )}
+          </div>
+          <div>
+            <p className="headline-lg" style={{ fontSize: 15, lineHeight: 1.15, color: 'var(--color-primary)' }}>
+              {BRAND_NAME}
+            </p>
+            <p style={{ fontSize: 10, color: 'var(--on-surface-variant)', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 2 }}>
+              {BRAND_TAGLINE}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Nav */}
-      <nav style={{ padding: '12px 10px', flex: 1 }}>
+      <nav style={{ padding: '14px 12px', flex: 1 }}>
         {NAV.map(item => {
           const active = pathname.startsWith(item.path)
           const Icon = item.icon
@@ -125,21 +145,31 @@ export default function Sidebar() {
               key={item.path}
               onClick={() => navigate(item.path)}
               style={{
-                width: '100%', display: 'flex', alignItems: 'center', gap: 10,
-                padding: '9px 10px', borderRadius: 8, marginBottom: 2,
-                background: active ? 'var(--lime-dim)' : 'transparent',
-                color: active ? 'var(--lime)' : 'var(--text-2)',
-                fontWeight: active ? 600 : 400, fontSize: 13.5,
-                border: active ? '1px solid var(--lime-border)' : '1px solid transparent',
-                transition: 'all .15s', textAlign: 'left',
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '11px 14px',
+                borderRadius: 14,
+                marginBottom: 6,
+                background: active ? 'var(--color-primary-container)' : 'transparent',
+                color: active ? 'var(--color-on-primary-container)' : 'var(--on-surface-variant)',
+                fontWeight: active ? 600 : 500,
+                fontSize: 13.5,
+                border: active ? 'none' : '1px solid transparent',
+                transition: 'background 0.15s, color 0.15s, transform 0.15s',
+                textAlign: 'left',
               }}
             >
               <Icon />
               {item.label}
               {active && (
-                <div style={{
-                  marginLeft: 'auto', width: 5, height: 5,
-                  borderRadius: '50%', background: 'var(--lime)',
+                <span style={{
+                  marginLeft: 'auto',
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  background: 'var(--color-secondary)',
                 }} />
               )}
             </button>
@@ -147,33 +177,38 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* User footer */}
       <div style={{
-        padding: '12px 14px',
-        borderTop: '1px solid var(--border)',
+        padding: '14px 16px 18px',
+        background: 'rgba(255, 255, 255, 0.45)',
       }}>
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10,
-        }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
           <div style={{
-            width: 34, height: 34, borderRadius: '50%',
-            background: 'var(--bg-4)', border: '1px solid var(--border-2)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontWeight: 700, fontSize: 12, color: 'var(--lime)',
+            width: 38,
+            height: 38,
+            borderRadius: '50%',
+            background: 'var(--surface-container-lowest)',
+            boxShadow: '0 8px 24px rgba(0, 6, 102, 0.08)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 700,
+            fontSize: 12,
+            color: 'var(--color-secondary)',
+            fontFamily: 'var(--font-mono)',
           }}>
             {initials}
           </div>
           <div style={{ minWidth: 0 }}>
-            <p style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <p style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--on-surface)' }}>
               {displayName}
             </p>
-            <p style={{ fontSize: 11, color: 'var(--text-3)' }}>{role}</p>
+            <p style={{ fontSize: 11, color: 'var(--on-surface-variant)' }}>{role}</p>
           </div>
         </div>
         <button
           onClick={signOut}
           className="btn btn-ghost"
-          style={{ width: '100%', justifyContent: 'center', height: 34, fontSize: 12 }}
+          style={{ width: '100%', height: 38, fontSize: 12 }}
         >
           <IconLogout /> Sair
         </button>

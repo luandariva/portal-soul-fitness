@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { BRAND_INITIAL, BRAND_NAME, BRAND_TAGLINE } from '../branding'
+import { BRAND_INITIAL, BRAND_LOGO_URL, BRAND_NAME, BRAND_TAGLINE } from '../branding'
 
 export default function Login() {
   const { signIn } = useAuth()
@@ -8,6 +8,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [logoError, setLogoError] = useState(false)
 
   async function handle(e) {
     e.preventDefault()
@@ -20,94 +21,111 @@ export default function Login() {
 
   return (
     <div style={{
-      minHeight: '100vh', display: 'flex',
-      background: 'var(--bg)',
+      minHeight: '100vh',
+      display: 'flex',
+      background: 'var(--surface)',
     }}>
-      {/* Left panel - brand */}
-      <div style={{
-        width: 480, flexShrink: 0,
-        background: 'var(--bg-2)',
-        borderRight: '1px solid var(--border)',
-        display: 'flex', flexDirection: 'column',
-        padding: 48,
-        position: 'relative', overflow: 'hidden',
+      <div className="hero-energy" style={{
+        width: 'min(480px, 42vw)',
+        flexShrink: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '48px 44px',
+        position: 'relative',
+        overflow: 'hidden',
       }}>
-        {/* Grid decoration */}
         <div style={{
-          position: 'absolute', inset: 0, opacity: .04,
-          backgroundImage: 'linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
+          position: 'absolute',
+          inset: 0,
+          opacity: 0.06,
+          backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui' font-weight='800' font-size='72' fill='white'%3ES%3C/text%3E%3C/svg%3E\")",
+          backgroundSize: '220px 220px',
+          pointerEvents: 'none',
         }} />
 
-        <div style={{ position: 'relative' }}>
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 12, marginBottom: 64,
-          }}>
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 56 }}>
             <div style={{
-              width: 40, height: 40, borderRadius: 10,
-              background: 'var(--lime)', color: '#111',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18,
-            }}>{BRAND_INITIAL}</div>
+              width: 44,
+              height: 44,
+              borderRadius: 14,
+              background: 'rgba(255,255,255,0.2)',
+              backdropFilter: 'blur(8px)',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+            }}>
+              {!logoError ? (
+                <img
+                  src={BRAND_LOGO_URL}
+                  alt={BRAND_NAME}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 19 }}>{BRAND_INITIAL}</span>
+              )}
+            </div>
             <div>
-              <p style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 18, lineHeight: 1 }}>{BRAND_NAME}</p>
-              <p style={{ fontSize: 11, color: 'var(--text-3)', letterSpacing: '.06em', textTransform: 'uppercase' }}>{BRAND_TAGLINE}</p>
+              <p className="headline-lg" style={{ fontSize: 19, lineHeight: 1.15 }}>{BRAND_NAME}</p>
+              <p style={{ fontSize: 11, opacity: 0.85, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{BRAND_TAGLINE}</p>
             </div>
           </div>
 
-          <h1 style={{
-            fontFamily: 'var(--font-display)', fontSize: 42, fontWeight: 800,
-            lineHeight: 1.05, marginBottom: 20,
-          }}>
-            Gerencie sua<br />
-            <span style={{ color: 'var(--lime)' }}>academia</span><br />
+          <h1 className="display-lg" style={{ fontSize: 'clamp(2rem, 3.2vw, 2.65rem)', marginBottom: 22, maxWidth: 380 }}>
+            Gerencie sua
+            <br />
+            <span style={{ color: 'var(--color-secondary)' }}>academia</span>
+            <br />
             com inteligência.
           </h1>
 
-          <p style={{ color: 'var(--text-2)', fontSize: 15, lineHeight: 1.6, maxWidth: 360 }}>
+          <p style={{ opacity: 0.9, fontSize: 15, lineHeight: 1.65, maxWidth: 380 }}>
             Prescreva treinos, acompanhe o progresso dos alunos e veja o impacto da gamificação em tempo real.
           </p>
         </div>
 
-        <div style={{ marginTop: 'auto', position: 'relative' }}>
+        <div style={{ marginTop: 'auto', position: 'relative', zIndex: 1, paddingTop: 48, display: 'flex', flexDirection: 'column', gap: 24 }}>
           {[
-            { num: '10x', label: 'mais engajamento com gamificação' },
+            { num: '10×', label: 'mais engajamento com gamificação' },
             { num: '100%', label: 'integrado ao WhatsApp via n8n' },
           ].map(item => (
-            <div key={item.num} style={{
-              display: 'flex', alignItems: 'center', gap: 14,
-              padding: '14px 0',
-              borderTop: '1px solid var(--border)',
-            }}>
-              <span style={{
-                fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800,
-                color: 'var(--lime)', minWidth: 60,
-              }}>{item.num}</span>
-              <span style={{ fontSize: 13, color: 'var(--text-2)' }}>{item.label}</span>
+            <div key={item.num} style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <span className="metric-value" style={{ fontSize: 24, fontWeight: 700, color: 'var(--color-secondary)', minWidth: 56 }}>
+                {item.num}
+              </span>
+              <span style={{ fontSize: 13, opacity: 0.88 }}>{item.label}</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Right panel - form */}
       <div style={{
-        flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         padding: 48,
+        background: 'var(--surface-container)',
+        position: 'relative',
       }}>
-        <div style={{ width: '100%', maxWidth: 380 }} className="anim">
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 800, marginBottom: 6 }}>
+        <div style={{ width: '100%', maxWidth: 400 }} className="anim">
+          <h2 className="headline-lg" style={{ fontSize: 26, color: 'var(--color-primary)', marginBottom: 8 }}>
             Entrar no portal
           </h2>
-          <p style={{ color: 'var(--text-2)', fontSize: 14, marginBottom: 32 }}>
+          <p style={{ color: 'var(--on-surface-variant)', fontSize: 14, marginBottom: 32 }}>
             Acesso exclusivo para personais e gestores.
           </p>
 
-          <form onSubmit={handle} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <form onSubmit={handle} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div className="field">
               <label>E-mail</label>
               <input
                 className="input"
-                type="email" value={email}
+                type="email"
+                value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="seu@email.com"
                 required
@@ -118,7 +136,8 @@ export default function Login() {
               <label>Senha</label>
               <input
                 className="input"
-                type="password" value={password}
+                type="password"
+                value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
@@ -127,9 +146,11 @@ export default function Login() {
 
             {error && (
               <div style={{
-                padding: '10px 12px', borderRadius: 8,
-                background: 'rgba(240,91,91,.1)', border: '1px solid rgba(240,91,91,.25)',
-                fontSize: 13, color: 'var(--red)',
+                padding: '12px 14px',
+                borderRadius: 14,
+                background: 'rgba(198, 40, 40, 0.08)',
+                fontSize: 13,
+                color: 'var(--state-danger)',
               }}>
                 {error}
               </div>
@@ -139,13 +160,13 @@ export default function Login() {
               type="submit"
               className="btn btn-primary"
               disabled={loading}
-              style={{ height: 44, justifyContent: 'center', marginTop: 4, opacity: loading ? .7 : 1 }}
+              style={{ height: 48, marginTop: 4, opacity: loading ? 0.75 : 1 }}
             >
-              {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : 'Entrar'}
+              {loading ? <span className="spinner" style={{ width: 18, height: 18 }} /> : 'Entrar'}
             </button>
           </form>
 
-          <p style={{ marginTop: 24, fontSize: 12, color: 'var(--text-3)', textAlign: 'center' }}>
+          <p style={{ marginTop: 28, fontSize: 12, color: 'var(--on-surface-variant)', textAlign: 'center' }}>
             Acesso restrito a profissionais cadastrados.
           </p>
         </div>

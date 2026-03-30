@@ -3,42 +3,28 @@ import { supabase } from '../lib/supabase'
 
 function Card({ title, children, action }) {
   return (
-    <div style={{
-      background: 'var(--bg-2)',
-      border: '1px solid var(--border)',
-      borderRadius: 12,
-      overflow: 'hidden',
-    }}>
+    <div className="card-kinetic" style={{ padding: 0, overflow: 'hidden' }}>
       <div style={{
-        padding: '14px 18px',
-        borderBottom: '1px solid var(--border)',
+        padding: '16px 20px',
+        background: 'var(--surface-container)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 10,
       }}>
-        <p style={{ fontWeight: 600, fontSize: 14 }}>{title}</p>
+        <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--color-primary)' }}>{title}</p>
         {action}
       </div>
-      <div style={{ padding: 18 }}>
-        {children}
-      </div>
+      <div style={{ padding: 20 }}>{children}</div>
     </div>
   )
 }
 
 function Stat({ label, value, accent }) {
   return (
-    <div style={{
-      background: 'var(--bg-2)',
-      border: '1px solid var(--border)',
-      borderRadius: 10,
-      padding: '14px 16px',
-    }}>
-      <p style={{ fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 4 }}>
-        {label}
-      </p>
-      <p style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 800, color: accent || 'var(--text)' }}>
+    <div className="card-kinetic">
+      <p className="label-sm" style={{ marginBottom: 8 }}>{label}</p>
+      <p className="metric-value" style={{ fontSize: 26, fontWeight: 600, color: accent || 'var(--on-surface)' }}>
         {value}
       </p>
     </div>
@@ -129,30 +115,29 @@ export default function Gamificacao() {
   }, [ranking])
 
   return (
-    <div style={{ padding: '28px 34px', overflowY: 'auto', flex: 1 }}>
-      <div style={{ marginBottom: 18 }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800 }}>
+    <div style={{ padding: '28px 34px 48px' }}>
+      <div style={{ marginBottom: 20 }}>
+        <h1 className="headline-lg" style={{ fontSize: 28, color: 'var(--color-primary)' }}>
           Gamificação
         </h1>
-        <p style={{ marginTop: 4, fontSize: 12.5, color: 'var(--text-3)' }}>
+        <p style={{ marginTop: 6, fontSize: 13, color: 'var(--on-surface-variant)' }}>
           Ranking completo, status de opt-in e catálogo de badges disponíveis.
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 18 }}>
-        <Stat label="Usuários no ranking" value={loading ? '—' : summary.total} accent="var(--lime)" />
-        <Stat label="Opt-out (opt-in=false)" value={loading ? '—' : summary.optOut} accent="var(--red)" />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, marginBottom: 22 }}>
+        <Stat label="Usuários no ranking" value={loading ? '—' : summary.total} accent="var(--color-secondary)" />
+        <Stat label="Opt-out (opt-in=false)" value={loading ? '—' : summary.optOut} accent="var(--state-danger)" />
         <Stat label="Pontos acumulados" value={loading ? '—' : summary.totalPoints.toLocaleString('pt-BR')} />
       </div>
 
       {error && (
         <div style={{
           marginBottom: 16,
-          background: 'rgba(248,113,113,.08)',
-          border: '1px solid rgba(248,113,113,.35)',
-          borderRadius: 10,
-          padding: '10px 12px',
-          color: 'var(--red)',
+          background: 'rgba(198, 40, 40, 0.08)',
+          borderRadius: 14,
+          padding: '12px 14px',
+          color: 'var(--state-danger)',
           fontSize: 12.5,
           fontWeight: 600,
         }}>
@@ -160,35 +145,33 @@ export default function Gamificacao() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 22 }}>
         <Card title="Ranking completo">
-          {loading && <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Carregando ranking...</p>}
-          {!loading && ranking.length === 0 && <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Nenhum dado de ranking encontrado.</p>}
+          {loading && <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Carregando ranking...</p>}
+          {!loading && ranking.length === 0 && <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Nenhum dado de ranking encontrado.</p>}
 
           {!loading && ranking.length > 0 && (
-            <div style={{ maxHeight: 540, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 10 }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <div style={{ maxHeight: 540, overflowY: 'auto', borderRadius: 14, background: 'var(--surface-container)' }}>
+              <table className="table-kinetic" style={{ borderSpacing: '0 6px' }}>
                 <thead>
-                  <tr style={{ background: 'var(--bg-3)' }}>
+                  <tr>
                     {['Posição', 'Usuário', 'Pontos', 'Nível', 'Opt-in'].map((h) => (
-                      <th key={h} style={{ textAlign: 'left', padding: '10px 12px', fontSize: 11, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '.06em' }}>
-                        {h}
-                      </th>
+                      <th key={h}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {ranking.map((row) => (
-                    <tr key={`${row.usuario_id}-${row.posicao}`} style={{ borderTop: '1px solid var(--border)' }}>
-                      <td style={{ padding: '10px 12px', fontSize: 13, fontFamily: 'var(--font-mono)' }}>#{row.posicao}</td>
-                      <td style={{ padding: '10px 12px', fontSize: 13 }}>{row.nome}</td>
-                      <td style={{ padding: '10px 12px', fontSize: 13, fontWeight: 700, color: 'var(--lime)' }}>{row.pontos}</td>
-                      <td style={{ padding: '10px 12px', fontSize: 12.5 }}>{levelLabel(row.nivel)}</td>
-                      <td style={{ padding: '10px 12px', fontSize: 12.5 }}>
+                    <tr key={`${row.usuario_id}-${row.posicao}`}>
+                      <td className="metric-value" style={{ fontSize: 13 }}>#{row.posicao}</td>
+                      <td style={{ fontSize: 13 }}>{row.nome}</td>
+                      <td className="metric-value" style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-secondary)' }}>{row.pontos}</td>
+                      <td style={{ fontSize: 12.5 }}>{levelLabel(row.nivel)}</td>
+                      <td style={{ fontSize: 12.5 }}>
                         {row.ranking_opt_in ? (
                           <span className="tag tag-green">true</span>
                         ) : (
-                          <span className="tag">false</span>
+                          <span className="tag tag-muted">false</span>
                         )}
                       </td>
                     </tr>
@@ -199,33 +182,32 @@ export default function Gamificacao() {
           )}
         </Card>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
           <Card title={`Badges disponíveis (${badges.length})`} action={(
-            <button className="btn btn-ghost" style={{ height: 30, fontSize: 12 }} onClick={() => setRefreshTick((x) => x + 1)}>
+            <button type="button" className="btn btn-ghost" style={{ height: 32, fontSize: 12 }} onClick={() => setRefreshTick((x) => x + 1)}>
               Atualizar
             </button>
           )}>
-            {loading && <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Carregando badges...</p>}
-            {!loading && badges.length === 0 && <p style={{ fontSize: 13, color: 'var(--text-3)' }}>Nenhum badge cadastrado.</p>}
+            {loading && <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Carregando badges...</p>}
+            {!loading && badges.length === 0 && <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>Nenhum badge cadastrado.</p>}
             {badges.length > 0 && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 10, maxHeight: 280, overflowY: 'auto' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12, maxHeight: 280, overflowY: 'auto' }}>
                 {badges.map((badge) => (
                   <div key={badge.id} style={{
-                    background: 'var(--bg-3)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 10,
-                    padding: '10px 12px',
+                    background: 'var(--surface-container)',
+                    borderRadius: 14,
+                    padding: '12px 14px',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                   }}>
-                    <span style={{ fontSize: 20 }}>{badge.icone || '🏅'}</span>
+                    <span style={{ fontSize: 22 }}>{badge.icone || '🏅'}</span>
                     <div style={{ minWidth: 0 }}>
                       <p style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {badge.titulo || 'Badge'}
                       </p>
                       {badge.descricao && (
-                        <p style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 2 }}>
+                        <p style={{ fontSize: 11.5, color: 'var(--on-surface-variant)', marginTop: 2 }}>
                           {badge.descricao}
                         </p>
                       )}
@@ -235,7 +217,6 @@ export default function Gamificacao() {
               </div>
             )}
           </Card>
-
         </div>
       </div>
     </div>
