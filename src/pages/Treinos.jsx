@@ -42,7 +42,12 @@ export default function Treinos() {
           .from('treinos_plano')
           .select('*, usuarios(nome, email), personais(nome)')
           .order('created_at', { ascending: false }),
-        supabase.from('personais').select('id, nome').order('nome'),
+        supabase
+          .from('personais')
+          .select('id, nome')
+          .is('deleted_at', null)
+          .eq('ativo', true)
+          .order('nome'),
       ])
       setTreinos(t || [])
       setPersonais(p || [])

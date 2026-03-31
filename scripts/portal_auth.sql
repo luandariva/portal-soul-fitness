@@ -5,9 +5,16 @@
 ALTER TABLE public.personais
   ADD COLUMN IF NOT EXISTS auth_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'personal' CHECK (role IN ('personal', 'gestor')),
-  ADD COLUMN IF NOT EXISTS avatar_url text;
+  ADD COLUMN IF NOT EXISTS avatar_url text,
+  ADD COLUMN IF NOT EXISTS must_change_password boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS password_provisioned_at timestamptz,
+  ADD COLUMN IF NOT EXISTS deleted_at timestamptz,
+  ADD COLUMN IF NOT EXISTS deleted_by uuid,
+  ADD COLUMN IF NOT EXISTS ativo boolean NOT NULL DEFAULT true;
 
 CREATE UNIQUE INDEX IF NOT EXISTS personais_auth_user_id_idx ON public.personais(auth_user_id) WHERE auth_user_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS personais_deleted_at_idx ON public.personais(deleted_at);
+CREATE INDEX IF NOT EXISTS personais_ativo_idx ON public.personais(ativo) WHERE ativo = true;
 
 -- 2) RLS para personais (leitura autenticada, escrita pelo próprio)
 ALTER TABLE public.personais ENABLE ROW LEVEL SECURITY;

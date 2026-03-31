@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import Sidebar from './components/Sidebar'
 import Login from './pages/Login'
@@ -9,6 +9,8 @@ import Treinos from './pages/Treinos'
 import Desafios from './pages/Desafios'
 import RiscoCancelamento from './pages/RiscoCancelamento'
 import Gamificacao from './pages/Gamificacao'
+import Equipe from './pages/Equipe'
+import TrocarSenha from './pages/TrocarSenha'
 
 function PortalLayout({ children }) {
   return (
@@ -21,6 +23,16 @@ function PortalLayout({ children }) {
   )
 }
 
+function RequirePasswordChange({ children }) {
+  const { pathname } = useLocation()
+  const { profile } = useAuth()
+  const role = String(profile?.role ?? '')
+  const mustChange = Boolean(profile?.must_change_password)
+  if (pathname === '/trocar-senha') return children
+  if (role === 'personal' && mustChange) return <Navigate to="/trocar-senha" replace />
+  return children
+}
+
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return (
@@ -28,7 +40,19 @@ function PrivateRoute({ children }) {
       <div className="spinner" />
     </div>
   )
-  return user ? children : <Navigate to="/login" replace />
+  return user ? <RequirePasswordChange>{children}</RequirePasswordChange> : <Navigate to="/login" replace />
+}
+
+function RoleRoute({ children, role }) {
+  const { user, profile, loading } = useAuth()
+  if (loading) return (
+    <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface)' }}>
+      <div className="spinner" />
+    </div>
+  )
+  if (!user) return <Navigate to="/login" replace />
+  const currentRole = String(profile?.role ?? '')
+  return currentRole === role ? <RequirePasswordChange>{children}</RequirePasswordChange> : <Navigate to="/dashboard" replace />
 }
 
 export default function App() {
@@ -37,8 +61,14 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
+      <Route path="/trocar-senha" element={
+        <PrivateRoute><PortalLayout><TrocarSenha /></PortalLayout></PrivateRoute>
+      }/>
       <Route path="/dashboard" element={
         <PrivateRoute><PortalLayout><Dashboard /></PortalLayout></PrivateRoute>
+      }/>
+      <Route path="/equipe" element={
+        <RoleRoute role="gestor"><PortalLayout><Equipe /></PortalLayout></RoleRoute>
       }/>
       <Route path="/alunos" element={
         <PrivateRoute><PortalLayout><Alunos /></PortalLayout></PrivateRoute>

@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 const NAV = [
   { path: '/dashboard', label: 'Dashboard', icon: IconGrid },
+  { path: '/equipe',    label: 'Equipe',    icon: IconTeam, onlyRole: 'gestor' },
   { path: '/alunos',    label: 'Alunos',    icon: IconUsers },
   { path: '/treinos',   label: 'Treinos',   icon: IconDumbbell },
   { path: '/desafios',  label: 'Desafios',  icon: IconTrophy },
@@ -27,6 +28,16 @@ function IconUsers() {
       <circle cx="9" cy="7" r="4"/>
       <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
       <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  )
+}
+function IconTeam() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17 20v-1a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v1"/>
+      <circle cx="10" cy="8" r="3"/>
+      <path d="M22 20v-1a3 3 0 0 0-2.2-2.9"/>
+      <path d="M17 5.3a3 3 0 0 1 0 5.4"/>
     </svg>
   )
 }
@@ -137,7 +148,10 @@ export default function Sidebar() {
       </div>
 
       <nav style={{ padding: '14px 12px', flex: 1 }}>
-        {NAV.map(item => {
+        {NAV.filter(item => {
+          if (!item.onlyRole) return true
+          return String(profile?.role ?? '') === item.onlyRole
+        }).map(item => {
           const active = pathname.startsWith(item.path)
           const Icon = item.icon
           return (

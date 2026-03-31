@@ -14,8 +14,26 @@ export function AuthProvider({ children }) {
       .from('personais')
       .select('*')
       .eq('auth_user_id', authUser.id)
+      .is('deleted_at', null)
+      .eq('ativo', true)
       .maybeSingle()
+    if (!data) {
+      await supabase.auth.signOut()
+      setProfile(null)
+      return
+    }
     setProfile(data || null)
+  }
+
+  async function refreshProfile() {
+    const { data: { session } } = await supabase.auth.getSession()
+    const authUser = session?.user ?? null
+    setUser(authUser)
+    await loadProfile(authUser)
+  }
+
+  function patchProfile(partial) {
+    setProfile(prev => (prev ? { ...prev, ...partial } : prev))
   }
 
   useEffect(() => {
@@ -40,7 +58,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <Ctx.Provider value={{ user, profile, loading, signIn, signOut }}>
+    <Ctx.Provider value={{ user, profile, loading, signIn, signOut, refreshProfile, patchProfile }}>
       {children}
     </Ctx.Provider>
   )

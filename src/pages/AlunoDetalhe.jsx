@@ -235,7 +235,12 @@ export default function AlunoDetalhe() {
           .eq('usuario_id', id)
           .order('created_at', { ascending: false }),
         supabase.from('treinos_realizados').select('*').eq('usuario_id', id).order('data_hora', { ascending: false }).limit(20),
-        supabase.from('personais').select('id, nome').order('nome'),
+        supabase
+          .from('personais')
+          .select('id, nome')
+          .is('deleted_at', null)
+          .eq('ativo', true)
+          .order('nome'),
         supabase
           .from('desafios_semanais_conclusoes')
           .select('id, concluido_em, desafio_id, desafios_semanais(titulo, pontos)')
