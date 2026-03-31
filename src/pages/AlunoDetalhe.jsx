@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-
-const CATEGORIAS = [
-  { id: 'chest', label: 'Peito' },
-  { id: 'upper', label: 'Membros superiores' },
-  { id: 'legs', label: 'Pernas' },
-]
+import { createCategoriaTreino, loadCategoriasTreino } from '../lib/treinoCategorias'
 
 const HIDDEN_KEYS = new Set(['id', 'usuario_id', 'user_id', 'auth_user_id'])
 const DATE_KEY_CANDIDATES = ['data_hora', 'data_ref', 'data', 'created_at', 'updated_at']
@@ -121,11 +116,42 @@ function toNumber(value) {
   return 0
 }
 
+function normalizeMacroValue(value) {
+  if (value === null || value === undefined) return null
+  if (typeof value === 'string' && value.trim() === '') return null
+  const n = toNumber(value)
+  if (!Number.isFinite(n)) return null
+  return n < 0 ? 0 : n
+}
+
+function deriveMacroKeys({ metaMacros, refeicoes }) {
+  const fromMeta = {
+    kcal: findKeyByAliases(metaMacros, ['kcal', 'caloria', 'calorias', 'energia']),
+    prot: findKeyByAliases(metaMacros, ['proteina', 'protein', 'prot']),
+    carb: findKeyByAliases(metaMacros, ['carbo', 'carb']),
+    gord: findKeyByAliases(metaMacros, ['gord', 'fat', 'lip']),
+  }
+  if (fromMeta.kcal || fromMeta.prot || fromMeta.carb || fromMeta.gord) return fromMeta
+
+  const sampleRef = Array.isArray(refeicoes) && refeicoes.length ? refeicoes[0] : null
+  const fromRef = {
+    kcal: findKeyByAliases(sampleRef, ['kcal', 'caloria', 'calorias', 'energia']),
+    prot: findKeyByAliases(sampleRef, ['proteina', 'protein', 'prot']),
+    carb: findKeyByAliases(sampleRef, ['carbo', 'carb']),
+    gord: findKeyByAliases(sampleRef, ['gord', 'fat', 'lip']),
+  }
+  if (fromRef.kcal || fromRef.prot || fromRef.carb || fromRef.gord) return fromRef
+
+  return { kcal: 'calorias', prot: 'proteinas', carb: 'carboidratos', gord: 'gorduras' }
+}
+
 function getMacroSeries(refeicoes, metaMacros) {
   if (!Array.isArray(refeicoes) || refeicoes.length === 0) return []
+  const keyCalMeta = findKeyByAliases(metaMacros, ['kcal', 'caloria', 'calorias', 'energia'])
   const keyProtMeta = findKeyByAliases(metaMacros, ['proteina', 'protein', 'prot'])
   const keyCarbMeta = findKeyByAliases(metaMacros, ['carbo', 'carb'])
   const keyGordMeta = findKeyByAliases(metaMacros, ['gord', 'fat', 'lip'])
+  const targetKcal = toNumber(metaMacros?.[keyCalMeta])
   const targetProt = toNumber(metaMacros?.[keyProtMeta])
   const targetCarb = toNumber(metaMacros?.[keyCarbMeta])
   const targetGord = toNumber(metaMacros?.[keyGordMeta])
@@ -137,10 +163,12 @@ function getMacroSeries(refeicoes, metaMacros) {
     const parsed = toDate(dateValue)
     if (!parsed) return
     const day = parsed.toISOString().slice(0, 10)
+    const keyKcal = findKeyByAliases(ref, ['kcal', 'caloria', 'calorias', 'energia'])
     const keyProt = findKeyByAliases(ref, ['proteina', 'protein', 'prot'])
     const keyCarb = findKeyByAliases(ref, ['carbo', 'carb'])
     const keyGord = findKeyByAliases(ref, ['gord', 'fat', 'lip'])
-    const current = byDay.get(day) || { prot: 0, carb: 0, gord: 0 }
+    const current = byDay.get(day) || { kcal: 0, prot: 0, carb: 0, gord: 0 }
+    current.kcal += toNumber(ref?.[keyKcal])
     current.prot += toNumber(ref?.[keyProt])
     current.carb += toNumber(ref?.[keyCarb])
     current.gord += toNumber(ref?.[keyGord])
@@ -153,6 +181,7 @@ function getMacroSeries(refeicoes, metaMacros) {
     .map(([day, totals]) => ({
       day,
       label: new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(new Date(day)),
+      kcalPct: targetKcal > 0 ? Math.min((totals.kcal / targetKcal) * 100, 200) : 0,
       protPct: targetProt > 0 ? Math.min((totals.prot / targetProt) * 100, 200) : 0,
       carbPct: targetCarb > 0 ? Math.min((totals.carb / targetCarb) * 100, 200) : 0,
       gordPct: targetGord > 0 ? Math.min((totals.gord / targetGord) * 100, 200) : 0,
@@ -200,6 +229,7 @@ export default function AlunoDetalhe() {
   const [desafiosConcluidos, setDesafiosConcluidos] = useState([])
   const [gamif, setGamif] = useState(null)
   const [metaMacros, setMetaMacros] = useState(null)
+  const [metasMacros, setMetasMacros] = useState([])
   const [refeicoes, setRefeicoes] = useState([])
   const [nutriLoading, setNutriLoading] = useState(true)
   const [nutriError, setNutriError] = useState('')
@@ -207,10 +237,17 @@ export default function AlunoDetalhe() {
   const [loading, setLoading] = useState(true)
   const [showPrescricao, setShowPrescricao] = useState(false)
   const [personais, setPersonais] = useState([])
+  const [categoriasTreino, setCategoriasTreino] = useState([])
+  const [categoriasLoading, setCategoriasLoading] = useState(true)
+  const [categoriasError, setCategoriasError] = useState('')
+  const [showNovaCategoria, setShowNovaCategoria] = useState(false)
+  const [novaCategoriaForm, setNovaCategoriaForm] = useState({ id: '', label: '' })
+  const [novaCategoriaSaving, setNovaCategoriaSaving] = useState(false)
+  const [novaCategoriaMsg, setNovaCategoriaMsg] = useState('')
   const [pForm, setPForm] = useState({
     tipo: 'user',
     nome: '',
-    categoria: 'chest',
+    categoria: '',
     personal_id: '',
     duracao_prevista_min: '45',
     exercicios: [{ nome: '', series: '3', repeticoes: '12', carga: '', met: '4.5' }],
@@ -218,6 +255,12 @@ export default function AlunoDetalhe() {
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
   const [riscoData, setRiscoData] = useState(null)
+
+  const [showEditMetaMacros, setShowEditMetaMacros] = useState(false)
+  const [metaForm, setMetaForm] = useState({ kcal: '', prot: '', carb: '', gord: '' })
+  const [metaSaving, setMetaSaving] = useState(false)
+  const [metaSaveMsg, setMetaSaveMsg] = useState('')
+  const [showMetasHistory, setShowMetasHistory] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -234,7 +277,9 @@ export default function AlunoDetalhe() {
           .select('*, personais(nome)')
           .eq('usuario_id', id)
           .order('created_at', { ascending: false }),
-        supabase.from('treinos_realizados').select('*').eq('usuario_id', id).order('data_hora', { ascending: false }).limit(20),
+        // Evita 400 quando a coluna usada no `order()` não existe no schema atual.
+        // Ordenação é feita no front de forma tolerante (por data_hora/created_at/etc).
+        supabase.from('treinos_realizados').select('*').eq('usuario_id', id).limit(50),
         supabase
           .from('personais')
           .select('id, nome')
@@ -250,9 +295,27 @@ export default function AlunoDetalhe() {
       ])
       setAluno(alunoData)
       setTreinos(treinosData || [])
-      setRealizados(realizadosData || [])
+      setRealizados(sortByMostRecent(realizadosData || []).slice(0, 20))
       setPersonais(personaisData || [])
       setDesafiosConcluidos(desafiosData || [])
+
+      // categorias de treino
+      setCategoriasLoading(true)
+      setCategoriasError('')
+      try {
+        const cats = await loadCategoriasTreino()
+        setCategoriasTreino(cats)
+        setPForm(f => ({
+          ...f,
+          categoria: f.categoria || cats?.[0]?.id || '',
+        }))
+      } catch (err) {
+        setCategoriasTreino([])
+        setCategoriasError(err?.message || 'Não foi possível carregar categorias de treino.')
+        setPForm(f => ({ ...f, categoria: f.categoria || 'chest' }))
+      } finally {
+        setCategoriasLoading(false)
+      }
 
       // nutricao
       setNutriLoading(true)
@@ -268,21 +331,37 @@ export default function AlunoDetalhe() {
       }
       const metasSorted = sortByMostRecent(metasRes.data || [])
       const refeicoesSorted = sortByMostRecent(refeicoesRes.data || []).slice(0, 20)
+      setMetasMacros(metasSorted)
       setMetaMacros(metasSorted[0] || null)
       setRefeicoes(refeicoesSorted)
       setNutriLoading(false)
 
       // badges
-      const { data: ubRows } = await supabase
+      const { data: ubRows, error: ubError } = await supabase
         .from('gamificacao_usuario_badges')
         .select('id, concedido_em, badge_id')
         .eq('usuario_id', id)
-        .order('concedido_em', { ascending: false })
-      if (ubRows?.length) {
-        const ids = [...new Set(ubRows.map(r => r.badge_id))]
-        const { data: bDefs } = await supabase.from('gamificacao_badges').select('*').in('id', ids)
-        const byId = Object.fromEntries((bDefs || []).map(b => [b.id, b]))
-        setBadges(ubRows.map(r => ({ ...r, badge: byId[r.badge_id] })))
+      if (ubError) {
+        setBadges([])
+      } else {
+        const ubList = Array.isArray(ubRows) ? ubRows : []
+        const ubSorted = sortByMostRecent(ubList)
+        if (ubSorted.length) {
+          const ids = [...new Set(ubSorted.map(r => r.badge_id).filter(Boolean))]
+          if (ids.length) {
+            const { data: bDefs, error: bError } = await supabase.from('gamificacao_badges').select('*').in('id', ids)
+            if (bError) {
+              setBadges(ubSorted.map(r => ({ ...r, badge: null })))
+            } else {
+              const byId = Object.fromEntries((bDefs || []).map(b => [b.id, b]))
+              setBadges(ubSorted.map(r => ({ ...r, badge: byId[r.badge_id] || null })))
+            }
+          } else {
+            setBadges(ubSorted.map(r => ({ ...r, badge: null })))
+          }
+        } else {
+          setBadges([])
+        }
       }
 
       // gamif semana
@@ -316,9 +395,9 @@ export default function AlunoDetalhe() {
 
       // Risco de Cancelamento
       const [{ data: tRisk }, { data: dRisk }, { data: rRisk }] = await Promise.all([
-        supabase.from('treinos_realizados').select('data_hora, created_at').eq('usuario_id', id),
-        supabase.from('desafios_semanais_conclusoes').select('concluido_em, created_at').eq('usuario_id', id),
-        supabase.from('refeicoes').select('data_hora, created_at, data_ref, data').eq('usuario_id', id)
+        supabase.from('treinos_realizados').select('*').eq('usuario_id', id),
+        supabase.from('desafios_semanais_conclusoes').select('*').eq('usuario_id', id),
+        supabase.from('refeicoes').select('*').eq('usuario_id', id)
       ])
 
       let riskActivities7d = 0
@@ -362,6 +441,78 @@ export default function AlunoDetalhe() {
     }
     load()
   }, [id])
+
+  async function salvarNovaCategoria() {
+    setNovaCategoriaSaving(true)
+    setNovaCategoriaMsg('')
+    try {
+      const created = await createCategoriaTreino({
+        id: novaCategoriaForm.id,
+        label: novaCategoriaForm.label,
+      })
+      const cats = await loadCategoriasTreino()
+      setCategoriasTreino(cats)
+      setPForm(f => ({ ...f, categoria: created?.id || f.categoria }))
+      setShowNovaCategoria(false)
+      setNovaCategoriaForm({ id: '', label: '' })
+      setNovaCategoriaMsg('Categoria criada com sucesso!')
+      setTimeout(() => setNovaCategoriaMsg(''), 900)
+    } catch (err) {
+      setNovaCategoriaMsg(err?.message || 'Não foi possível criar a categoria.')
+    } finally {
+      setNovaCategoriaSaving(false)
+    }
+  }
+
+  function openEditMetaMacros() {
+    const keys = deriveMacroKeys({ metaMacros, refeicoes })
+    setMetaSaveMsg('')
+    setMetaForm({
+      kcal: metaMacros && keys.kcal ? String(metaMacros?.[keys.kcal] ?? '') : '',
+      prot: metaMacros && keys.prot ? String(metaMacros?.[keys.prot] ?? '') : '',
+      carb: metaMacros && keys.carb ? String(metaMacros?.[keys.carb] ?? '') : '',
+      gord: metaMacros && keys.gord ? String(metaMacros?.[keys.gord] ?? '') : '',
+    })
+    setShowEditMetaMacros(true)
+  }
+
+  async function saveMetaMacros(e) {
+    e.preventDefault()
+    setMetaSaving(true)
+    setMetaSaveMsg('')
+
+    const keys = deriveMacroKeys({ metaMacros, refeicoes })
+    const payload = {
+      usuario_id: id,
+      [keys.kcal]: normalizeMacroValue(metaForm.kcal),
+      [keys.prot]: normalizeMacroValue(metaForm.prot),
+      [keys.carb]: normalizeMacroValue(metaForm.carb),
+      [keys.gord]: normalizeMacroValue(metaForm.gord),
+    }
+
+    const { error } = await supabase.from('metas_macros').insert(payload)
+    if (error) {
+      setMetaSaveMsg(error.message || 'Não foi possível salvar a meta.')
+      setMetaSaving(false)
+      return
+    }
+
+    const metasRes = await supabase.from('metas_macros').select('*').eq('usuario_id', id).limit(20)
+    if (metasRes.error) {
+      setMetaSaveMsg('Meta salva, mas não foi possível recarregar o histórico.')
+      setMetaSaving(false)
+      return
+    }
+    const metasSorted = sortByMostRecent(metasRes.data || [])
+    setMetasMacros(metasSorted)
+    setMetaMacros(metasSorted[0] || null)
+    setMetaSaving(false)
+    setMetaSaveMsg('Meta atualizada com sucesso!')
+    setTimeout(() => {
+      setShowEditMetaMacros(false)
+      setMetaSaveMsg('')
+    }, 900)
+  }
 
   function addEx() {
     setPForm(f => ({ ...f, exercicios: [...f.exercicios, { nome: '', series: '3', repeticoes: '12', carga: '', met: '4.5' }] }))
@@ -434,7 +585,7 @@ export default function AlunoDetalhe() {
   const nome = aluno.nome || aluno.email?.split('@')[0] || 'Aluno'
   const ini = nome[0].toUpperCase()
   const objetivoMap = { emagrecimento: 'Emagrecimento', hipertrofia: 'Hipertrofia', condicionamento: 'Condicionamento', manutencao: 'Manutenção' }
-  const catLabel = { chest: 'Peito', upper: 'Membros superiores', legs: 'Pernas' }
+  const catLabel = Object.fromEntries((categoriasTreino || []).map(c => [c.id, c.label]))
   const macroSeries = getMacroSeries(refeicoes, metaMacros)
   const chartW = 760
   const chartH = 220
@@ -680,7 +831,20 @@ export default function AlunoDetalhe() {
 
             {!nutriLoading && (
               <>
-                <Secao title="Meta de macros">
+                <Secao
+                  title="Meta de macros"
+                  action={(
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ height: 34, fontSize: 12 }}
+                      onClick={openEditMetaMacros}
+                      disabled={nutriLoading}
+                    >
+                      Alterar meta
+                    </button>
+                  )}
+                >
                   {!metaMacros && (
                     <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
                       Nenhuma meta de macros cadastrada.
@@ -737,6 +901,74 @@ export default function AlunoDetalhe() {
                   })()}
                 </Secao>
 
+                <Secao
+                  title={`Histórico de metas (${metasMacros.length})`}
+                  action={(
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ height: 34, fontSize: 12 }}
+                      onClick={() => setShowMetasHistory(v => !v)}
+                      disabled={metasMacros.length === 0}
+                    >
+                      {showMetasHistory ? 'Minimizar' : 'Ver histórico'}
+                    </button>
+                  )}
+                >
+                  {metasMacros.length === 0 && (
+                    <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
+                      Ainda não há histórico de metas.
+                    </p>
+                  )}
+                  {metasMacros.length > 0 && !showMetasHistory && (
+                    <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
+                      Histórico minimizado.
+                    </p>
+                  )}
+                  {metasMacros.length > 0 && showMetasHistory && (
+                    <div style={{ background: 'var(--surface-container-lowest)', borderRadius: 16, overflow: 'hidden' }}>
+                      {metasMacros.map((m, i) => {
+                        const dateKey = findDateKeyFromRow(m)
+                        const when = dateKey ? formatValue(dateKey, m?.[dateKey]) : '—'
+                        const keyCal = findKeyByAliases(m, ['kcal', 'caloria', 'calorias'])
+                        const keyProt = findKeyByAliases(m, ['proteina', 'protein', 'prot'])
+                        const keyCarb = findKeyByAliases(m, ['carbo', 'carb'])
+                        const keyGord = findKeyByAliases(m, ['gord', 'fat', 'lip'])
+                        const cal = keyCal ? `${formatValue(keyCal, m?.[keyCal])} kcal` : '—'
+                        const prot = keyProt ? `${formatValue(keyProt, m?.[keyProt])} g` : '—'
+                        const carb = keyCarb ? `${formatValue(keyCarb, m?.[keyCarb])} g` : '—'
+                        const gord = keyGord ? `${formatValue(keyGord, m?.[keyGord])} g` : '—'
+                        const isCurrent = i === 0
+
+                        return (
+                          <div key={m.id || i} style={{
+                            padding: '12px 18px',
+                            boxShadow: i < metasMacros.length - 1 ? 'inset 0 -1px 0 rgba(0,6,102,0.06)' : 'none',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 12,
+                            flexWrap: 'wrap',
+                          }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: 11, color: 'var(--on-surface-variant)', fontFamily: 'var(--font-mono)' }}>{when}</span>
+                                {isCurrent && <span className="tag tag-blue">Atual</span>}
+                              </div>
+                              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 12.5, color: 'var(--on-surface-variant)' }}>
+                                <span><strong style={{ color: 'var(--on-surface)' }}>Cal</strong> {cal}</span>
+                                <span><strong style={{ color: 'var(--on-surface)' }}>Prot</strong> {prot}</span>
+                                <span><strong style={{ color: 'var(--on-surface)' }}>Carb</strong> {carb}</span>
+                                <span><strong style={{ color: 'var(--on-surface)' }}>Gord</strong> {gord}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </Secao>
+
                 <Secao title="Macros atingidos por dia (%)">
                   {macroSeries.length === 0 && (
                     <p style={{ fontSize: 13, color: 'var(--on-surface-variant)' }}>
@@ -750,6 +982,7 @@ export default function AlunoDetalhe() {
                         alignItems: 'center', flexWrap: 'wrap',
                       }}>
                         {[
+                          { label: 'Calorias', color: '#ef4444' },
                           { label: 'Proteínas', color: '#4bf07a' },
                           { label: 'Carboidratos', color: '#60a5fa' },
                           { label: 'Gorduras', color: '#f59e0b' },
@@ -777,6 +1010,7 @@ export default function AlunoDetalhe() {
 
                           {macroSeries.length > 1 && (
                             <>
+                              <path d={buildPath('kcalPct')} fill="none" stroke="#ef4444" strokeWidth="2.5" />
                               <path d={buildPath('protPct')} fill="none" stroke="#4bf07a" strokeWidth="2.5" />
                               <path d={buildPath('carbPct')} fill="none" stroke="#60a5fa" strokeWidth="2.5" />
                               <path d={buildPath('gordPct')} fill="none" stroke="#f59e0b" strokeWidth="2.5" />
@@ -785,6 +1019,7 @@ export default function AlunoDetalhe() {
 
                           {macroSeries.map((point, i) => (
                             <g key={point.day}>
+                              <circle cx={getX(i)} cy={getY(point.kcalPct)} r="3.5" fill="#ef4444" />
                               <circle cx={getX(i)} cy={getY(point.protPct)} r="3.5" fill="#4bf07a" />
                               <circle cx={getX(i)} cy={getY(point.carbPct)} r="3.5" fill="#60a5fa" />
                               <circle cx={getX(i)} cy={getY(point.gordPct)} r="3.5" fill="#f59e0b" />
@@ -1027,10 +1262,29 @@ export default function AlunoDetalhe() {
                 </div>
                 <div className="field">
                   <label>Categoria</label>
-                  <select className="input" value={pForm.categoria}
-                    onChange={e => setPForm(f => ({ ...f, categoria: e.target.value }))}>
-                    {CATEGORIAS.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+                  <select
+                    className="input"
+                    value={pForm.categoria}
+                    onChange={e => {
+                      const val = e.target.value
+                      if (val === '__new__') {
+                        setShowNovaCategoria(true)
+                        setNovaCategoriaMsg('')
+                        setNovaCategoriaForm({ id: '', label: '' })
+                        return
+                      }
+                      setPForm(f => ({ ...f, categoria: val }))
+                    }}
+                    disabled={categoriasLoading}
+                  >
+                    {(categoriasTreino || []).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    <option value="__new__">+ Nova categoria...</option>
                   </select>
+                  {categoriasError && (
+                    <p style={{ fontSize: 11, color: 'var(--state-danger)', marginTop: 6, fontWeight: 600 }}>
+                      {categoriasError}
+                    </p>
+                  )}
                 </div>
                 <div className="field">
                   <label>Personal {pForm.tipo === 'general' ? '*' : ''}</label>
@@ -1142,6 +1396,115 @@ export default function AlunoDetalhe() {
                 <button type="button" className="btn btn-ghost" onClick={() => { setShowPrescricao(false); setSaveMsg('') }}>Cancelar</button>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
                   {saving ? 'Salvando...' : 'Prescrever treino'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal nova categoria */}
+      {showNovaCategoria && (
+        <div className="modal-overlay" style={{ alignItems: 'center' }} onClick={() => { setShowNovaCategoria(false); setNovaCategoriaMsg('') }}>
+          <div className="modal-sheet" style={{ maxWidth: 520 }} onClick={e => e.stopPropagation()}>
+            <div style={{ padding: '20px 24px', background: 'var(--surface-container)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <p style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-primary)' }}>Nova categoria</p>
+              <button type="button" onClick={() => { setShowNovaCategoria(false); setNovaCategoriaMsg('') }} style={{ color: 'var(--on-surface-variant)', fontSize: 18 }}>✕</button>
+            </div>
+            <div style={{ padding: 22 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                <div className="field">
+                  <label>ID (slug) *</label>
+                  <input
+                    className="input"
+                    placeholder="Ex: peito"
+                    value={novaCategoriaForm.id}
+                    onChange={e => setNovaCategoriaForm(f => ({ ...f, id: e.target.value }))}
+                  />
+                </div>
+                <div className="field">
+                  <label>Nome *</label>
+                  <input
+                    className="input"
+                    placeholder="Ex: Peito"
+                    value={novaCategoriaForm.label}
+                    onChange={e => setNovaCategoriaForm(f => ({ ...f, label: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              {novaCategoriaMsg && (
+                <p style={{ fontSize: 13, color: novaCategoriaMsg.includes('sucesso') ? 'var(--color-secondary)' : 'var(--state-danger)', fontWeight: 600, marginBottom: 12 }}>
+                  {novaCategoriaMsg}
+                </p>
+              )}
+
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => { setShowNovaCategoria(false); setNovaCategoriaMsg('') }} disabled={novaCategoriaSaving}>
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={salvarNovaCategoria}
+                  disabled={novaCategoriaSaving || !novaCategoriaForm.id.trim() || !novaCategoriaForm.label.trim()}
+                >
+                  {novaCategoriaSaving ? 'Salvando...' : 'Criar categoria'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal edição meta de macros */}
+      {showEditMetaMacros && (
+        <div className="modal-overlay" style={{ alignItems: 'flex-start', overflowY: 'auto' }} onClick={() => { setShowEditMetaMacros(false); setMetaSaveMsg('') }}>
+          <div className="modal-sheet" style={{ maxWidth: 620, marginTop: 24 }} onClick={e => e.stopPropagation()}>
+            <div style={{ padding: '20px 24px', background: 'var(--surface-container)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <p style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-primary)' }}>Alterar meta de macros</p>
+              <button type="button" onClick={() => { setShowEditMetaMacros(false); setMetaSaveMsg('') }} style={{ color: 'var(--on-surface-variant)', fontSize: 18 }}>✕</button>
+            </div>
+            <form onSubmit={saveMetaMacros} style={{ padding: 22 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 16 }}>
+                <div className="field">
+                  <label>Calorias (kcal)</label>
+                  <input className="input" type="number" min="0" step="1" placeholder="Ex: 1866" value={metaForm.kcal}
+                    onChange={e => setMetaForm(f => ({ ...f, kcal: e.target.value }))} />
+                </div>
+                <div className="field">
+                  <label>Proteínas (g)</label>
+                  <input className="input" type="number" min="0" step="1" placeholder="Ex: 190" value={metaForm.prot}
+                    onChange={e => setMetaForm(f => ({ ...f, prot: e.target.value }))} />
+                </div>
+                <div className="field">
+                  <label>Carboidratos (g)</label>
+                  <input className="input" type="number" min="0" step="1" placeholder="Ex: 160" value={metaForm.carb}
+                    onChange={e => setMetaForm(f => ({ ...f, carb: e.target.value }))} />
+                </div>
+                <div className="field">
+                  <label>Gorduras (g)</label>
+                  <input className="input" type="number" min="0" step="1" placeholder="Ex: 52" value={metaForm.gord}
+                    onChange={e => setMetaForm(f => ({ ...f, gord: e.target.value }))} />
+                </div>
+              </div>
+
+              <p style={{ fontSize: 12, color: 'var(--on-surface-variant)', marginBottom: 14 }}>
+                Ao salvar, será criado um novo registro (histórico preservado) e esta meta vira a meta atual.
+              </p>
+
+              {metaSaveMsg && (
+                <p style={{ fontSize: 13, color: metaSaveMsg.includes('sucesso') ? 'var(--color-secondary)' : 'var(--state-danger)', fontWeight: 600, marginBottom: 12 }}>
+                  {metaSaveMsg}
+                </p>
+              )}
+
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => { setShowEditMetaMacros(false); setMetaSaveMsg('') }} disabled={metaSaving}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={metaSaving}>
+                  {metaSaving ? 'Salvando...' : 'Salvar meta'}
                 </button>
               </div>
             </form>

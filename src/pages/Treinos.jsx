@@ -2,9 +2,14 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
-const CAT_MAP = { chest: 'Peito', upper: 'Membros superiores', legs: 'Pernas' }
-const CATS = [
-  { id: 'all', label: 'Todos' },
+import {
+  createCategoriaTreino,
+  deleteCategoriaTreino,
+  loadCategoriasTreino,
+  updateCategoriaTreino,
+} from '../lib/treinoCategorias'
+
+const FALLBACK_CATS = [
   { id: 'chest', label: 'Peito' },
   { id: 'upper', label: 'Membros superiores' },
   { id: 'legs', label: 'Pernas' },
@@ -19,21 +24,30 @@ export default function Treinos() {
   const navigate = useNavigate()
   const [treinos, setTreinos] = useState([])
   const [personais, setPersonais] = useState([])
+  const [categoriasTreino, setCategoriasTreino] = useState([])
+  const [categoriasLoading, setCategoriasLoading] = useState(true)
+  const [categoriasError, setCategoriasError] = useState('')
   const [filtro, setFiltro] = useState('all')
   const [tipoFiltro, setTipoFiltro] = useState('all')
   const [busca, setBusca] = useState('')
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState(null)
   const [showPrescricaoGeral, setShowPrescricaoGeral] = useState(false)
+  const [showCats, setShowCats] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
   const [pForm, setPForm] = useState({
     nome: '',
-    categoria: 'chest',
+    categoria: '',
     personal_id: '',
     duracao_prevista_min: '45',
     exercicios: [{ nome: '', series: '3', repeticoes: '12', carga: '', met: '4.5' }],
   })
+
+  const [catDraft, setCatDraft] = useState({ id: '', label: '' })
+  const [catEdit, setCatEdit] = useState(null) // { id, label }
+  const [catSaving, setCatSaving] = useState(false)
+  const [catMsg, setCatMsg] = useState('')
 
   useEffect(() => {
     async function load() {
@@ -52,14 +66,33 @@ export default function Treinos() {
       setTreinos(t || [])
       setPersonais(p || [])
       setLoading(false)
+
+      // categorias
+      setCategoriasLoading(true)
+      setCategoriasError('')
+      try {
+        const cats = await loadCategoriasTreino()
+        const list = cats?.length ? cats : FALLBACK_CATS
+        setCategoriasTreino(list)
+        setPForm(f => ({ ...f, categoria: f.categoria || list?.[0]?.id || '' }))
+      } catch (err) {
+        setCategoriasTreino(FALLBACK_CATS)
+        setCategoriasError(err?.message || 'Não foi possível carregar categorias de treino.')
+        setPForm(f => ({ ...f, categoria: f.categoria || FALLBACK_CATS?.[0]?.id || '' }))
+      } finally {
+        setCategoriasLoading(false)
+      }
     }
     load()
   }, [])
 
+  const CATS = [{ id: 'all', label: 'Todos' }, ...(categoriasTreino?.length ? categoriasTreino : FALLBACK_CATS)]
+  const CAT_MAP = Object.fromEntries((categoriasTreino?.length ? categoriasTreino : FALLBACK_CATS).map(c => [c.id, c.label]))
+
   function resetForm() {
     setPForm({
       nome: '',
-      categoria: 'chest',
+      categoria: (categoriasTreino?.[0]?.id || FALLBACK_CATS?.[0]?.id || ''),
       personal_id: '',
       duracao_prevista_min: '45',
       exercicios: [{ nome: '', series: '3', repeticoes: '12', carga: '', met: '4.5' }],
@@ -149,6 +182,68 @@ export default function Treinos() {
 
   const contPorCat = (cat) => treinos.filter(t => t.categoria === cat).length
 
+  async function refreshCategorias() {
+    setCategoriasLoading(true)
+    setCategoriasError('')
+    try {
+      const cats = await loadCategoriasTreino()
+      setCategoriasTreino(cats?.length ? cats : FALLBACK_CATS)
+    } catch (err) {
+      setCategoriasTreino(FALLBACK_CATS)
+      setCategoriasError(err?.message || 'Não foi possível recarregar categorias.')
+    } finally {
+      setCategoriasLoading(false)
+    }
+  }
+
+  async function criarCategoria() {
+    setCatSaving(true)
+    setCatMsg('')
+    try {
+      await createCategoriaTreino({ id: catDraft.id, label: catDraft.label })
+      await refreshCategorias()
+      setCatDraft({ id: '', label: '' })
+      setCatMsg('Categoria criada com sucesso!')
+      setTimeout(() => setCatMsg(''), 900)
+    } catch (err) {
+      setCatMsg(err?.message || 'Não foi possível criar a categoria.')
+    } finally {
+      setCatSaving(false)
+    }
+  }
+
+  async function salvarEdicaoCategoria() {
+    if (!catEdit) return
+    setCatSaving(true)
+    setCatMsg('')
+    try {
+      await updateCategoriaTreino({ id: catEdit.id, label: catEdit.label })
+      await refreshCategorias()
+      setCatEdit(null)
+      setCatMsg('Categoria atualizada com sucesso!')
+      setTimeout(() => setCatMsg(''), 900)
+    } catch (err) {
+      setCatMsg(err?.message || 'Não foi possível atualizar a categoria.')
+    } finally {
+      setCatSaving(false)
+    }
+  }
+
+  async function removerCategoria(id) {
+    setCatSaving(true)
+    setCatMsg('')
+    try {
+      await deleteCategoriaTreino(id)
+      await refreshCategorias()
+      setCatMsg('Categoria removida com sucesso!')
+      setTimeout(() => setCatMsg(''), 900)
+    } catch (err) {
+      setCatMsg(err?.message || 'Não foi possível remover a categoria.')
+    } finally {
+      setCatSaving(false)
+    }
+  }
+
   return (
     <div style={{ flex: 1, overflowY: 'auto' }}>
       <div style={{ padding: '32px 36px' }}>
@@ -171,6 +266,17 @@ export default function Treinos() {
               }}
             >
               + Prescrever treino geral
+            </button>
+            <button
+              className="btn btn-ghost"
+              onClick={() => {
+                setShowCats(true)
+                setCatMsg('')
+                setCatEdit(null)
+                setCatDraft({ id: '', label: '' })
+              }}
+            >
+              Gerenciar categorias
             </button>
           </div>
         </div>
@@ -339,9 +445,16 @@ export default function Treinos() {
                 <div className="field">
                   <label>Categoria</label>
                   <select className="input" value={pForm.categoria}
-                    onChange={e => setPForm(f => ({ ...f, categoria: e.target.value }))}>
+                    onChange={e => setPForm(f => ({ ...f, categoria: e.target.value }))}
+                    disabled={categoriasLoading}
+                  >
                     {CATS.filter(c => c.id !== 'all').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
                   </select>
+                  {categoriasError && (
+                    <p style={{ fontSize: 11, color: 'var(--state-danger)', marginTop: 6, fontWeight: 600 }}>
+                      {categoriasError}
+                    </p>
+                  )}
                 </div>
                 <div className="field">
                   <label>Personal responsável *</label>
@@ -442,6 +555,135 @@ export default function Treinos() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {showCats && (
+        <div
+          className="modal-overlay"
+          style={{ alignItems: 'flex-start', overflowY: 'auto' }}
+          onClick={() => { setShowCats(false); setCatMsg('') }}
+        >
+          <div className="modal-sheet" style={{ maxWidth: 760, marginTop: 24 }} onClick={e => e.stopPropagation()}>
+            <div style={{ padding: '20px 24px', background: 'var(--surface-container)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <p style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-primary)' }}>Gerenciar categorias</p>
+              <button type="button" onClick={() => { setShowCats(false); setCatMsg('') }} style={{ color: 'var(--on-surface-variant)', fontSize: 18 }}>✕</button>
+            </div>
+
+            <div style={{ padding: 22 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
+                <p style={{ fontSize: 12, color: 'var(--on-surface-variant)' }}>
+                  Categorias usadas em `treinos_plano.categoria`.
+                </p>
+                <button type="button" className="btn btn-ghost" onClick={refreshCategorias} disabled={categoriasLoading || catSaving} style={{ height: 34, fontSize: 12 }}>
+                  Recarregar
+                </button>
+              </div>
+
+              <div style={{ background: 'var(--surface-container-lowest)', borderRadius: 16, overflow: 'hidden', marginBottom: 16 }}>
+                {(categoriasTreino?.length ? categoriasTreino : FALLBACK_CATS).map((c, idx) => {
+                  const list = (categoriasTreino?.length ? categoriasTreino : FALLBACK_CATS)
+                  const isEditing = catEdit?.id === c.id
+                  return (
+                    <div
+                      key={c.id}
+                      style={{
+                        padding: '12px 16px',
+                        boxShadow: idx < list.length - 1 ? 'inset 0 -1px 0 rgba(0,6,102,0.06)' : 'none',
+                        display: 'flex',
+                        gap: 10,
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 220 }}>
+                        <span style={{ fontSize: 12, fontWeight: 700 }}>{c.label}</span>
+                        <span style={{ fontSize: 11, color: 'var(--on-surface-variant)', fontFamily: 'var(--font-mono)' }}>{c.id}</span>
+                      </div>
+
+                      {isEditing ? (
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', flex: 1, justifyContent: 'flex-end' }}>
+                          <input
+                            className="input"
+                            style={{ height: 34, minWidth: 240 }}
+                            value={catEdit.label}
+                            onChange={e => setCatEdit(v => ({ ...v, label: e.target.value }))}
+                            disabled={catSaving}
+                          />
+                          <button type="button" className="btn btn-ghost" onClick={() => setCatEdit(null)} disabled={catSaving} style={{ height: 34, fontSize: 12 }}>
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={salvarEdicaoCategoria}
+                            disabled={catSaving || !catEdit?.label?.trim()}
+                            style={{ height: 34, fontSize: 12 }}
+                          >
+                            Salvar
+                          </button>
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            onClick={() => { setCatEdit({ id: c.id, label: c.label }); setCatMsg('') }}
+                            disabled={catSaving}
+                            style={{ height: 34, fontSize: 12 }}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            onClick={() => removerCategoria(c.id)}
+                            disabled={catSaving}
+                            style={{ height: 34, fontSize: 12, color: 'var(--state-danger)' }}
+                            title="Remove do cadastro (não altera treinos antigos)"
+                          >
+                            Excluir
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div style={{ background: 'var(--surface-container)', borderRadius: 14, padding: 14, marginBottom: 12 }}>
+                <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--on-surface-variant)', marginBottom: 10 }}>
+                  Criar nova categoria
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: 10, alignItems: 'end' }}>
+                  <div className="field">
+                    <label>ID *</label>
+                    <input className="input" placeholder="Ex: peito" value={catDraft.id} onChange={e => setCatDraft(f => ({ ...f, id: e.target.value }))} disabled={catSaving} />
+                  </div>
+                  <div className="field">
+                    <label>Nome *</label>
+                    <input className="input" placeholder="Ex: Peito" value={catDraft.label} onChange={e => setCatDraft(f => ({ ...f, label: e.target.value }))} disabled={catSaving} />
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={criarCategoria}
+                    disabled={catSaving || !catDraft.id.trim() || !catDraft.label.trim()}
+                    style={{ height: 40 }}
+                  >
+                    {catSaving ? 'Salvando...' : 'Criar'}
+                  </button>
+                </div>
+              </div>
+
+              {(categoriasError || catMsg) && (
+                <p style={{ fontSize: 13, color: (categoriasError || catMsg).includes('sucesso') ? 'var(--color-secondary)' : 'var(--state-danger)', fontWeight: 600 }}>
+                  {categoriasError || catMsg}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       )}
